@@ -145,6 +145,7 @@ function mergeLocalSignatures(incomingApp: any, localApp?: any): any {
     const localP = localApp?.persons?.find((ep: any) => ep.id === p.id || ep.fullName === p.fullName);
     return {
       ...p,
+      documents: p.documents?.length ? p.documents : (localP?.documents || []),
       signatureDataUrl: personSig || localP?.signatureDataUrl || (p.relationship === "Self" ? cachedSig : null) || null,
     };
   });
@@ -156,6 +157,10 @@ function mergeLocalSignatures(incomingApp: any, localApp?: any): any {
       const matchP = mergedPersons.find((mp: any) => mp.id === testator.id || mp.relationship === "Self");
       testator = {
         ...testator,
+        documents:
+          testator.documents?.length
+            ? testator.documents
+            : (matchP?.documents || localW?.testatorPerson?.documents || []),
         signatureDataUrl:
           testator.signatureDataUrl ||
           matchP?.signatureDataUrl ||

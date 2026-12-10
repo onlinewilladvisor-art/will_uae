@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth-otp";
 import { getAdminSession } from "@/lib/auth";
 import { normalizeRoleType } from "@/lib/roles";
+import { syncPersonDocuments } from "@/lib/person-documents";
 
 export const dynamic = "force-dynamic";
 
@@ -196,6 +197,10 @@ export async function PATCH(
         targetTestatorId = created.id;
         if (testatorPerson.id) idMapping[testatorPerson.id] = created.id;
       }
+
+      if (targetTestatorId && Array.isArray(testatorPerson.documents) && testatorPerson.documents.length > 0) {
+        await syncPersonDocuments(targetTestatorId, testatorPerson.documents);
+      }
     }
 
     // 2. Upsert other Persons
@@ -245,6 +250,9 @@ export async function PATCH(
             },
           });
           if (p.id) idMapping[p.id] = updated.id;
+          if (Array.isArray(p.documents) && p.documents.length > 0) {
+            await syncPersonDocuments(updated.id, p.documents);
+          }
         } else {
           const created = await prisma.person.create({
             data: {
@@ -265,6 +273,9 @@ export async function PATCH(
             },
           });
           if (p.id) idMapping[p.id] = created.id;
+          if (Array.isArray(p.documents) && p.documents.length > 0) {
+            await syncPersonDocuments(created.id, p.documents);
+          }
         }
       }
     }

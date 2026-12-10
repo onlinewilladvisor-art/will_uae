@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth-otp";
 import { normalizeRoleType } from "@/lib/roles";
+import { syncPersonDocuments } from "@/lib/person-documents";
 
 export const dynamic = "force-dynamic";
 
@@ -173,8 +174,11 @@ export async function POST(req: NextRequest) {
               phone: p.phone?.trim() || null,
             }
           });
+          if (Array.isArray(p.documents) && p.documents.length > 0) {
+            await syncPersonDocuments(existingP.id, p.documents);
+          }
         } else {
-          await prisma.person.create({
+          const createdP = await prisma.person.create({
             data: {
               applicationId: appId,
               fullName: p.fullName.trim(),
@@ -191,6 +195,9 @@ export async function POST(req: NextRequest) {
               phone: p.phone?.trim() || null,
             }
           });
+          if (Array.isArray(p.documents) && p.documents.length > 0) {
+            await syncPersonDocuments(createdP.id, p.documents);
+          }
         }
       }
     }
@@ -212,6 +219,14 @@ export async function POST(req: NextRequest) {
           ],
         },
       });
+
+      if (
+        dbTestator?.id &&
+        Array.isArray(localWill.testatorPerson?.documents) &&
+        localWill.testatorPerson.documents.length > 0
+      ) {
+        await syncPersonDocuments(dbTestator.id, localWill.testatorPerson.documents);
+      }
 
       if (!dbWill) {
         dbWill = await prisma.will.create({

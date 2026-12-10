@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth-otp";
+import { syncPersonDocuments } from "@/lib/person-documents";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest) {
       email,
       phone,
       signatureDataUrl,
+      documents,
     } = body;
 
     if (!applicationId || !fullName) {
@@ -149,6 +151,14 @@ export async function POST(req: NextRequest) {
           include: { documents: true },
         });
       }
+    }
+
+    if (person && Array.isArray(documents) && documents.length > 0) {
+      await syncPersonDocuments(person.id, documents);
+      person = await prisma.person.findUnique({
+        where: { id: person.id },
+        include: { documents: true },
+      });
     }
 
     return NextResponse.json({ success: true, person });
