@@ -17,6 +17,34 @@ export function OwaFooter() {
           </span>
         </div>
 
+        {/* Static Disclaimer */}
+        <div className="pt-4 border-t border-white/10 text-[12px] sm:text-[12.5px] text-[#c7bad6] leading-relaxed space-y-1.5">
+          <h3 className="text-[12px] font-bold uppercase tracking-wider text-white m-0">
+            Disclaimer
+          </h3>
+          <p className="max-w-[820px] m-0">
+            The will follows the official bilingual (Arabic and English) Last Will and Testament template from the{" "}
+            <a
+              href="https://www.adjd.gov.ae/EN/Pages/CivilFamilyCourtForms.aspx"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D4B896] underline hover:text-white transition-colors"
+            >
+              Abu Dhabi Civil Family Court Forms page.
+            </a>{" "}
+            The draft will be prepared according to that template, and nothing beyond it can be added. If you want it to be bespoke, you need to contact our{" "}
+            <a
+              href="https://wa.me/message/LSVU6M6BKVASD1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D4B896] underline hover:text-white transition-colors"
+            >
+              representative
+            </a>
+            .
+          </p>
+        </div>
+
         {/* Bottom Row: Legal Disclaimer & Copyright */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-6 border-t border-white/10 text-[12px] sm:text-[12.5px] text-[#a496b6] leading-relaxed">
           <p className="max-w-[560px] m-0">

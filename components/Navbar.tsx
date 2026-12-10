@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Mail,
   ShieldCheck,
+  LogIn,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { AccountSettingsModal } from "@/components/account/AccountSettingsModal";
@@ -90,6 +91,17 @@ export function Navbar() {
 
           {/* Right CTA Button & Authenticated Controls */}
           <div className="flex items-center gap-3">
+            {!user && (
+              <button
+                type="button"
+                onClick={() => router.push("/auth/signin")}
+                className="text-white/90 hover:text-white text-[13px] font-semibold px-3.5 py-2 rounded-full border border-white/20 hover:border-white/40 bg-white/5 hover:bg-white/10 flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#D4B896]" />
+                <span>Sign In</span>
+              </button>
+            )}
+
             {user && (
               <div className="relative" ref={menuRef}>
                 {/* User Avatar & Menu Button */}

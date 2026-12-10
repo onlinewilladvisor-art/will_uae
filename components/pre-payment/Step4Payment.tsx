@@ -106,6 +106,10 @@ export function Step4Payment({
       if (initRes?.applicationId) {
         setActiveAppId(initRes.applicationId);
       }
+      if (initRes?.alreadyPaid && initRes?.applicationId) {
+        window.location.href = `/dashboard?appId=${encodeURIComponent(initRes.applicationId)}`;
+        return;
+      }
       if (initRes?.checkoutUrl) {
         window.location.href = initRes.checkoutUrl;
         return;

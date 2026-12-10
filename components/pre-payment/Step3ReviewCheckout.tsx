@@ -44,6 +44,7 @@ export function Step3ReviewCheckout({
   const [otpError, setOtpError] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [debugCode, setDebugCode] = useState<string | null>(null);
+  const [existingPaidAppId, setExistingPaidAppId] = useState<string | null>(null);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -96,6 +97,9 @@ export function Step3ReviewCheckout({
       const data = await res.json();
       if (!data.success) {
         throw new Error(data.error || "Invalid or expired verification code.");
+      }
+      if (data.hasPaidApplication && data.existingApplicationId) {
+        setExistingPaidAppId(data.existingApplicationId);
       }
       onVerifyEmail?.(true);
       setErrors([]);
@@ -363,12 +367,24 @@ export function Step3ReviewCheckout({
                     type="button"
                     className="btn primary"
                     style={{ whiteSpace: "nowrap" }}
-                    onClick={handleCheckoutAction}
+                    onClick={() => {
+                      if (existingPaidAppId) {
+                        window.location.href = `/dashboard?appId=${encodeURIComponent(existingPaidAppId)}`;
+                      } else {
+                        handleCheckoutAction();
+                      }
+                    }}
                   >
-                    <span>Proceed to payment</span>
+                    <span>{existingPaidAppId ? "Continue Your Saved Will" : "Proceed to payment"}</span>
                     <ArrowRight className="icon inline w-4 h-4 ml-1" aria-hidden="true" />
                   </button>
                 </div>
+
+                {existingPaidAppId && (
+                  <div style={{ background: "#FAF7EE", border: "1px solid #D4B896", padding: "14px 18px", borderRadius: "10px", fontSize: "13px", color: "#0B1528" }}>
+                    <strong>Existing Will Found:</strong> This email already has a paid Will application in progress. Click <strong>Continue Your Saved Will</strong> above to resume where you left off without paying again.
+                  </div>
+                )}
 
                 <div className="grid2">
                   <label className="field">
@@ -557,19 +573,11 @@ export function Step3ReviewCheckout({
                 {packageTitle} · {isCouples ? "two Wills" : "one Will"}
               </p>
 
-              {/* All-inclusive transparent breakdown */}
-              <div className="my-3 p-3 rounded-lg bg-[#FAF7F2] border border-[#E5E0D8] text-xs space-y-1.5 text-left">
-                <div className="flex justify-between text-gray-600">
+              {/* OWA service fee breakdown */}
+              <div className="my-3 p-3 rounded-lg bg-[#FAF7F2] border border-[#E5E0D8] text-xs text-left">
+                <div className="flex justify-between font-bold text-[#0B1528]">
                   <span>Due today to Online Wills Advisor:</span>
-                  <span className="font-semibold text-gray-900">AED {serviceFee.toLocaleString("en-US")}</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Paid separately to ADJD (Registration for {isCouples ? "two Regular Wills" : "one Regular Will"}):</span>
-                  <span className="font-semibold text-gray-900">AED {courtFee.toLocaleString("en-US")}</span>
-                </div>
-                <div className="pt-1.5 border-t border-[#E5E0D8] flex justify-between font-bold text-[#0B1528]">
-                  <span>Estimated total:</span>
-                  <span className="text-[#8C6D41]">AED {(serviceFee + courtFee).toLocaleString("en-US")}</span>
+                  <span className="text-[#8C6D41]">AED {serviceFee.toLocaleString("en-US")}</span>
                 </div>
               </div>
 

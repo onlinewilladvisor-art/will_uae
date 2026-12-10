@@ -8,6 +8,36 @@ interface AuditTimelineCardProps {
   auditEvents: AuditEvent[];
 }
 
+function formatAuditDetails(action: string, details: any): string {
+  if (!details) return "";
+  if (typeof details === "string") return details;
+  if (details.description) return String(details.description);
+  if (details.notes) return String(details.notes);
+
+  if (action === "APPLICATION_CREATED") {
+    const pkg = details.packageType ? `${details.packageType} Will` : "Standard Will";
+    const fee = details.serviceFeeAed ? `AED ${Number(details.serviceFeeAed).toLocaleString("en-US")}` : "";
+    return fee ? `Application created (${pkg} · Service fee: ${fee}).` : `Application created (${pkg}).`;
+  }
+
+  if (action === "PAYMENT_SIMULATED") {
+    const fee = details.amountAed ? `AED ${Number(details.amountAed).toLocaleString("en-US")}` : "AED 0";
+    const ref = details.transactionRef ? ` · Ref: ${details.transactionRef}` : "";
+    return `Simulated test payment of ${fee} recorded${ref}.`;
+  }
+
+  if (action === "INITIAL_SERVICE_FEE_PAID" || action === "INITIAL_PAYMENT_COMPLETED") {
+    const fee = details.amountAed ? `AED ${Number(details.amountAed).toLocaleString("en-US")}` : "";
+    const ref = details.transactionId || details.checkoutId || details.transactionRef || "";
+    return `Initial OWA service fee${fee ? ` (${fee})` : ""} verified and completed${ref ? ` · Ref: ${ref}` : ""}.`;
+  }
+
+  return Object.entries(details)
+    .filter(([, v]) => v !== null && v !== undefined && v !== "")
+    .map(([k, v]) => `${k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase())}: ${v}`)
+    .join(" · ");
+}
+
 export function AuditTimelineCard({ auditEvents }: AuditTimelineCardProps) {
   const getActionIcon = (action: string) => {
     switch (action) {
@@ -64,9 +94,9 @@ export function AuditTimelineCard({ auditEvents }: AuditTimelineCardProps) {
                   <span>By: <strong>{event.actor}</strong></span>
                 </div>
 
-                {details && (
+                {details && formatAuditDetails(event.action, details) && (
                   <p className="text-xs text-gray-700 bg-[#FBF9F5] p-2.5 rounded-lg border border-[#E5E0D8]/60 mt-1.5">
-                    {details.description || details.notes || JSON.stringify(details)}
+                    {formatAuditDetails(event.action, details)}
                   </p>
                 )}
               </div>

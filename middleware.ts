@@ -52,18 +52,32 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Customer Protected UI Routes
+  // 3. Protected Will & Customer UI Routes
+  const isWillOrPreviewRoute =
+    pathname.startsWith("/will") ||
+    (pathname === "/preview" &&
+      req.nextUrl.searchParams.get("sample") !== "1" &&
+      req.nextUrl.searchParams.get("sample") !== "true");
+
   const isProtectedCustomerRoute =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/wizard") ||
-    pathname.startsWith("/will") ||
-    pathname === "/checkout/court-fee";
+    pathname === "/checkout/court-fee" ||
+    isWillOrPreviewRoute;
 
   if (isProtectedCustomerRoute) {
     const userToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
     const userSession = userToken ? await verifySessionTokenEdge(userToken) : null;
 
-    if (!userSession) {
+    // Admins are also permitted to view /will/* and /preview directly from /admin
+    let isAuthorized = Boolean(userSession);
+    if (!isAuthorized && isWillOrPreviewRoute) {
+      const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+      const adminSession = adminToken ? await verifyAdminSessionTokenEdge(adminToken) : null;
+      isAuthorized = Boolean(adminSession);
+    }
+
+    if (!isAuthorized) {
       const signinUrl = new URL("/auth/signin", req.url);
       signinUrl.searchParams.set("next", pathname + search);
       return NextResponse.redirect(signinUrl);
@@ -82,6 +96,7 @@ export const config = {
     "/dashboard/:path*",
     "/wizard/:path*",
     "/will/:path*",
+    "/preview",
     "/checkout/court-fee",
   ],
 };

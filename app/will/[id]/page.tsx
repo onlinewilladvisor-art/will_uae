@@ -14,6 +14,7 @@ export default function WillViewerPage() {
   const storeState = useWillStore();
 
   const [loading, setLoading] = useState(true);
+  const [accessDenied, setAccessDenied] = useState(false);
   const [willData, setWillData] = useState<{
     testator: TestatorDetails;
     parties: Party[];
@@ -32,8 +33,15 @@ export default function WillViewerPage() {
     }
 
     fetch(`/api/wills/${willId}`)
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 403) {
+          setAccessDenied(true);
+          return null;
+        }
+        return res.json();
+      })
       .then((data) => {
+        if (!data) return;
         if (data.success && data.will) {
           const w = data.will;
           setWillData({
@@ -95,6 +103,26 @@ export default function WillViewerPage() {
         <p className="text-xs uppercase tracking-wider font-semibold text-gray-500">
           Loading bilingual court document from Neon DB...
         </p>
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="flex-1 bg-alabaster py-24 flex flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-md bg-white border border-court-border rounded-2xl p-8 shadow-sm space-y-3">
+          <h1 className="font-serif text-2xl font-bold text-[#0B1528]">Access Denied</h1>
+          <p className="text-sm text-gray-600">
+            You do not have permission to view this Will document. Please sign in with the account that owns this Will or an administrator account.
+          </p>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1528] text-white text-xs font-semibold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Return to Dashboard
+          </Link>
+        </div>
       </div>
     );
   }

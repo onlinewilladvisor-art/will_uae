@@ -19,6 +19,7 @@ import { transliterateToName } from "@/lib/transliterate";
 import { UploadedDocumentData, DocumentType } from "@/types/owa";
 import { DobInput } from "@/components/common/DobInput";
 import { normalizeDobToIso } from "@/lib/dates";
+import { checkDuplicateUploadFile, validateOcrDocumentMatch } from "@/lib/document-validation";
 
 function normalizeCountryFromNationality(nat?: string | null): string {
   if (!nat) return "";
@@ -110,6 +111,7 @@ export function SectionA_Details() {
   // Track autofilled tags for user feedback
   const [autofilledFields, setAutofilledFields] = useState<Record<string, string>>({});
   const [justExtractedBanner, setJustExtractedBanner] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [analyzingType, setAnalyzingType] = useState<string | null>(null);
 
   // Helper to persist uploaded documents to testator record
@@ -238,8 +240,17 @@ export function SectionA_Details() {
   const handlePassportUpload = async (file?: File) => {
     if (!file) return;
 
+    const dupErr = checkDuplicateUploadFile(file, [
+      emiratesIdUploaded ? emiratesIdFileName : null,
+      addressProofUploaded ? addressProofFileName : null,
+    ]);
+    if (dupErr) {
+      setUploadError(dupErr);
+      return;
+    }
+
+    setUploadError(null);
     setAnalyzingType("Passport");
-    setPassportFileName(file.name);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -255,6 +266,12 @@ export function SectionA_Details() {
       }
 
       const ocr = json.data;
+      const mismatchErr = validateOcrDocumentMatch("PASSPORT", ocr);
+      if (mismatchErr) {
+        setUploadError(mismatchErr);
+        return;
+      }
+      setPassportFileName(file.name);
       setPassportUploaded(true);
       await saveDocument("PASSPORT", file.name, ocr.confidence, ocr);
       const extractedData: any = {};
@@ -316,8 +333,17 @@ export function SectionA_Details() {
   const handleEmiratesIdUpload = async (file?: File) => {
     if (!file) return;
 
+    const dupErr = checkDuplicateUploadFile(file, [
+      passportUploaded ? passportFileName : null,
+      addressProofUploaded ? addressProofFileName : null,
+    ]);
+    if (dupErr) {
+      setUploadError(dupErr);
+      return;
+    }
+
+    setUploadError(null);
     setAnalyzingType("Emirates ID");
-    setEmiratesIdFileName(file.name);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -333,6 +359,12 @@ export function SectionA_Details() {
       }
 
       const ocr = json.data;
+      const mismatchErr = validateOcrDocumentMatch("EMIRATES_ID", ocr);
+      if (mismatchErr) {
+        setUploadError(mismatchErr);
+        return;
+      }
+      setEmiratesIdFileName(file.name);
       setEmiratesIdUploaded(true);
       setIsUaeResident(true);
       await saveDocument("EMIRATES_ID", file.name, ocr.confidence, ocr);
@@ -377,8 +409,17 @@ export function SectionA_Details() {
   const handleAddressProofUpload = async (file?: File) => {
     if (!file) return;
 
+    const dupErr = checkDuplicateUploadFile(file, [
+      passportUploaded ? passportFileName : null,
+      emiratesIdUploaded ? emiratesIdFileName : null,
+    ]);
+    if (dupErr) {
+      setUploadError(dupErr);
+      return;
+    }
+
+    setUploadError(null);
     setAnalyzingType("Proof of Address");
-    setAddressProofFileName(file.name);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -394,6 +435,12 @@ export function SectionA_Details() {
       }
 
       const ocr = json.data;
+      const mismatchErr = validateOcrDocumentMatch("PROOF_OF_ADDRESS", ocr);
+      if (mismatchErr) {
+        setUploadError(mismatchErr);
+        return;
+      }
+      setAddressProofFileName(file.name);
       setAddressProofUploaded(true);
       await saveDocument("PROOF_OF_ADDRESS", file.name, ocr.confidence, ocr);
       setJustExtractedBanner(`Proof of address document attached! Please enter your residential address manually below.`);
@@ -409,6 +456,24 @@ export function SectionA_Details() {
   return (
     <div className="owa-cols">
       <div className="space-y-6">
+
+      {/* Upload Validation Error Banner */}
+      {uploadError && (
+        <div className="p-4 rounded-xl bg-[#fef3f2] border border-[#fecdca] text-xs sm:text-sm text-[#b42318] flex items-center justify-between shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#b42318] flex-shrink-0" />
+            <span className="font-medium">{uploadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            className="text-[#b42318] hover:opacity-75 transition-opacity"
+            aria-label="Dismiss error"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Just Extracted Banner */}
       {justExtractedBanner && (

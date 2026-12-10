@@ -48,11 +48,17 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    let application = await prisma.application.findFirst({
+    const allApps = await prisma.application.findMany({
       where: { accountId: session.accountId },
       include: FULL_APP_INCLUDE,
       orderBy: { updatedAt: "desc" },
     });
+
+    // Prefer the account's paid application so a newer unpaid draft never hides saved paid work
+    let application: (typeof allApps)[number] | null =
+      allApps.find((app) => app.payments.some((p) => p.status === "COMPLETED")) ||
+      allApps[0] ||
+      null;
 
     if (!application) {
       // Create initial application in DB linked to this account

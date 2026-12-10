@@ -17,6 +17,7 @@ import { useOwaStore } from "@/store/useOwaStore";
 import { transliterateToName } from "@/lib/transliterate";
 import { DobInput } from "@/components/common/DobInput";
 import { normalizeDobToIso } from "@/lib/dates";
+import { checkDuplicateUploadFile, validateOcrDocumentMatch } from "@/lib/document-validation";
 
 export function SectionB_Children() {
   const {
@@ -74,6 +75,7 @@ export function SectionB_Children() {
   );
   const [analyzingChildId, setAnalyzingChildId] = useState<string | null>(null);
   const [analyzingType, setAnalyzingType] = useState<"PASSPORT" | "EMIRATES_ID" | null>(null);
+  const [childUploadError, setChildUploadError] = useState<{ personId: string; message: string } | null>(null);
 
   // Calculate age helper
   const calculateAge = (dobString?: string | null): number | null => {
@@ -177,6 +179,16 @@ export function SectionB_Children() {
   ) => {
     if (!file) return;
 
+    const childRecord = application?.persons.find((p) => p.id === personId);
+    const otherDocType = type === "PASSPORT" ? "EMIRATES_ID" : "PASSPORT";
+    const otherDocName = childRecord?.documents?.find((d) => d.documentType === otherDocType)?.fileName;
+    const dupErr = checkDuplicateUploadFile(file, [otherDocName]);
+    if (dupErr) {
+      setChildUploadError({ personId, message: dupErr });
+      return;
+    }
+
+    setChildUploadError(null);
     setAnalyzingChildId(personId);
     setAnalyzingType(type);
 
@@ -196,8 +208,12 @@ export function SectionB_Children() {
       }
 
       const ocr = json.data;
+      const mismatchErr = validateOcrDocumentMatch(type, ocr);
+      if (mismatchErr) {
+        setChildUploadError({ personId, message: mismatchErr });
+        return;
+      }
       const updates: any = {};
-      const childRecord = application?.persons.find((p) => p.id === personId);
       const hasExistingEid = Boolean(
         childRecord?.emiratesId ||
           childRecord?.documents?.some((d) => d.documentType === "EMIRATES_ID")
@@ -577,6 +593,14 @@ export function SectionB_Children() {
                     </button>
                   </div>
                 </div>
+
+                {/* Child Upload Error Banner */}
+                {childUploadError && childUploadError.personId === personId && (
+                  <div className="p-3 rounded-lg bg-[#fef3f2] border border-[#fecdca] text-xs text-[#b42318] flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{childUploadError.message}</span>
+                  </div>
+                )}
 
                 {/* Document Upload Tiles (Passport + Emirates ID) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

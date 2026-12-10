@@ -15,9 +15,15 @@ export async function POST(req: NextRequest) {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // Find account
+    // Find account with applications/payments to detect existing paid Will
     const account = await prisma.account.findUnique({
       where: { email: cleanEmail },
+      include: {
+        applications: {
+          include: { payments: true },
+          orderBy: { updatedAt: "desc" },
+        },
+      },
     });
 
     if (!account) {
@@ -51,8 +57,14 @@ export async function POST(req: NextRequest) {
 
     await setSessionCookie(token);
 
+    const paidApp = account.applications?.find((app) =>
+      app.payments.some((p) => p.status === "COMPLETED")
+    );
+
     return NextResponse.json({
       success: true,
+      hasPaidApplication: Boolean(paidApp),
+      existingApplicationId: paidApp?.id || null,
       user: {
         id: account.id,
         email: account.email,

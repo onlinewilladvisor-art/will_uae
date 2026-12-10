@@ -174,6 +174,7 @@ function PreviewContent() {
   const { application, activeWillIndex, setActiveWillIndex, loadApplicationFromDb } = useOwaStore();
 
   const [loading, setLoading] = useState(true);
+  const [accessDenied, setAccessDenied] = useState(false);
   const [appData, setAppData] = useState<any>(null);
   const [showSample, setShowSample] = useState(false);
 
@@ -192,6 +193,10 @@ function PreviewContent() {
       try {
         if (queryAppId) {
           const res = await fetch(`/api/applications/${queryAppId}`);
+          if (res.status === 401 || res.status === 403) {
+            setAccessDenied(true);
+            return;
+          }
           const data = await res.json();
           if (data.success && data.application) {
             const storeApp = useOwaStore.getState().application;
@@ -305,6 +310,26 @@ function PreviewContent() {
         <p className="text-xs uppercase tracking-wider font-semibold text-[#6c6478]">
           Loading court draft preview...
         </p>
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="min-h-screen bg-[#FBF9F5] flex flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-md bg-white border border-[#E5E0D8] rounded-2xl p-8 shadow-sm space-y-3">
+          <h1 className="font-serif text-2xl font-bold text-[#0B1528]">Access Denied</h1>
+          <p className="text-sm text-[#6c6478]">
+            You do not have permission to view this Will draft. Please sign in with the account that owns this Will or an administrator account.
+          </p>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1528] text-white text-xs font-semibold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Home
+          </Link>
+        </div>
       </div>
     );
   }

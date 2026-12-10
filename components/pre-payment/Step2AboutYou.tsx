@@ -138,9 +138,7 @@ export function Step2AboutYou({
             >
               <fieldset className="pre-question" style={{ margin: 0, padding: 0, border: 0 }}>
                 <legend style={{ fontSize: "14px", fontWeight: 600, color: "#1D1929", marginBottom: "4px" }}>
-                  {isCouples
-                    ? "Do either of you have children under 18?"
-                    : "Do you have any children under 18?"}
+                  Do you have children under 18?
                 </legend>
                 <p style={{ fontSize: "12.5px", color: "#6C6478", margin: "0 0 12px 0" }}>
                   Your answer helps us show you the relevant guardianship questions.

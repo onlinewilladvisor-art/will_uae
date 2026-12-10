@@ -17,6 +17,7 @@ import { transliterateToName } from "@/lib/transliterate";
 import { useOwaStore } from "@/store/useOwaStore";
 import { DobInput } from "@/components/common/DobInput";
 import { normalizeDobToIso } from "@/lib/dates";
+import { checkDuplicateUploadFile, validateOcrDocumentMatch } from "@/lib/document-validation";
 
 export const RELATIONSHIP_OPTIONS = [
   "Spouse",
@@ -143,6 +144,13 @@ export function UniversalPersonModal({
   ) => {
     if (!file) return;
 
+    const otherNames = type === "PASSPORT" ? [uploadedEmiratesIdName] : [uploadedPassportName];
+    const dupErr = checkDuplicateUploadFile(file, otherNames);
+    if (dupErr) {
+      setOcrError(dupErr);
+      return;
+    }
+
     setAnalyzingType(type);
     setOcrError(null);
     setOcrSuccessMessage(null);
@@ -163,6 +171,11 @@ export function UniversalPersonModal({
       }
 
       const ocr = json.data;
+      const mismatchErr = validateOcrDocumentMatch(type, ocr);
+      if (mismatchErr) {
+        setOcrError(mismatchErr);
+        return;
+      }
       const newAutofilled: Record<string, boolean> = { ...autofilledFields };
       const updates: Partial<PersonData> = {};
 

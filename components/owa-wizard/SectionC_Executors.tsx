@@ -142,30 +142,6 @@ export function SectionC_Executors() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left Column: 3 Executor Slots */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Quick 1st Executor Banner */}
-          {!primaryPerson && (
-            <div className="bg-[#382852] text-white p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-center gap-3">
-                <HeartHandshake className="w-5 h-5 text-[#d7b48b] shrink-0" />
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#d7b48b]">
-                    Appoint 1st Executor
-                  </h4>
-                  <p className="text-xs text-[#d9d0e6] mt-0.5">
-                    Appoint your primary executor and trustee to carry out your wishes.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleAddNewPersonToSlot(SLOTS[0])}
-                className="px-4 py-2 bg-[#d7b48b] hover:bg-[#c5a37a] text-[#281b40] text-xs font-semibold rounded-full shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                + Appoint 1st Executor
-              </button>
-            </div>
-          )}
-
           {SLOTS.map((slot) => {
             const assignment = getAssignment(slot.role, slot.order);
             const executorPerson =
@@ -367,6 +343,24 @@ export function SectionC_Executors() {
           <p className="text-[11px] text-[#6c6478] pt-3 border-t border-[#f0ebf5] leading-relaxed">
             Each person needs a passport. An Emirates ID is required if they live in the UAE.
           </p>
+
+          <div className="p-3.5 rounded-xl bg-[#FAF7EE] border border-[#E2D5BE] space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8a6233] block">
+              Disclaimer
+            </span>
+            <p className="text-[11.5px] text-[#3b3346] leading-relaxed">
+              To add more executors, please contact our{" "}
+              <a
+                href="https://wa.me/message/LSVU6M6BKVASD1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#5b3fb0] font-semibold underline hover:text-[#382852]"
+              >
+                representative
+              </a>
+              , who can add them for an additional fee.
+            </p>
+          </div>
         </aside>
       </div>
 

@@ -44,13 +44,23 @@ export async function POST(req: NextRequest) {
       }
     }
     const email = (data.customer?.email || data.email || body.email || "").trim().toLowerCase();
-    const amount = Number(data.amount || body.amount || 0);
+    const amount = Number(data.total || data.originalTotal || data.amount || body.amount || 0);
     const status = (data.status || body.status || "").toLowerCase();
+    const checkoutLinkId = String(data.link?.id || data.checkout_id || "").trim();
+
+    let appIdFromSuccessUrl: string | null = null;
+    if (typeof data.successUrl === "string" && data.successUrl.trim()) {
+      try {
+        appIdFromSuccessUrl = new URL(data.successUrl).searchParams.get("appId");
+      } catch (_) {}
+    }
+
+    const rawRefId = data.reference_id ?? body.reference_id;
     const applicationId =
-      data.reference_id ||
       data.metadata?.applicationId ||
-      body.reference_id ||
-      body.metadata?.applicationId;
+      body.metadata?.applicationId ||
+      appIdFromSuccessUrl ||
+      (typeof rawRefId === "string" && rawRefId.length > 6 ? rawRefId : null);
 
     if (!txId) {
       return NextResponse.json(
@@ -59,9 +69,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Idempotency Check: Check if transaction has already been recorded and completed
-    const existingPayment = await prisma.payment.findUnique({
-      where: { transactionRef: txId },
+    // 1. Idempotency Check: Match by charge txId or checkout link.id
+    const refCandidates = [txId, checkoutLinkId].filter(Boolean);
+    const existingPayment = await prisma.payment.findFirst({
+      where: { transactionRef: { in: refCandidates } },
       include: { application: true },
     });
 
@@ -101,6 +112,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (!targetApplication && existingPayment?.applicationId) {
+      targetApplication = await prisma.application.findUnique({
+        where: { id: existingPayment.applicationId },
+        include: { payments: true, account: true },
+      });
+    }
+
     if (!targetApplication && email) {
       const account = await prisma.account.findUnique({
         where: { email },
@@ -129,7 +147,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Reconcile Payment in DB
+    // 3. Reconcile Payment in DB (guard against duplicate if Status API already completed it)
+    const alreadyCompleted = targetApplication.payments.some(
+      (p) => p.milestone === "INITIAL_SERVICE_FEE" && p.status === "COMPLETED"
+    );
+
+    if (alreadyCompleted) {
+      return NextResponse.json({
+        success: true,
+        received: true,
+        duplicate: true,
+        alreadyProcessed: true,
+        applicationId: targetApplication.id,
+      });
+    }
+
     const pendingPayment = targetApplication.payments.find(
       (p) => p.milestone === "INITIAL_SERVICE_FEE" && p.status === "PENDING"
     );

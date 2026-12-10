@@ -32,13 +32,12 @@ export async function POST(req: NextRequest) {
       where: { email: cleanEmail },
       include: {
         applications: {
-          where: { status: "IN_PROGRESS" },
           include: {
             payments: true,
             wills: true,
             persons: true,
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: { updatedAt: "desc" },
         },
       },
     });
@@ -52,7 +51,6 @@ export async function POST(req: NextRequest) {
         },
         include: {
           applications: {
-            where: { status: "IN_PROGRESS" },
             include: {
               payments: true,
               wills: true,
@@ -67,6 +65,39 @@ export async function POST(req: NextRequest) {
         data: {
           fullName: fullName.trim(),
           phoneNumber: phoneNumber || account.phoneNumber,
+        },
+      });
+    }
+
+    // One account = one Will: if an active/paid application already exists, return it instead of creating a duplicate
+    const paidApp = account.applications?.find((app) =>
+      app.payments.some((p) => p.status === "COMPLETED")
+    );
+
+    if (paidApp) {
+      const sessionToken = await createSessionToken({
+        accountId: account.id,
+        email: account.email,
+        name: account.fullName,
+      });
+      await setSessionCookie(sessionToken);
+
+      const completedPayment = paidApp.payments.find((p) => p.status === "COMPLETED");
+      return NextResponse.json({
+        success: true,
+        alreadyPaid: true,
+        applicationId: paidApp.id,
+        willId: paidApp.wills?.[0]?.id || null,
+        will2Id: paidApp.wills?.[1]?.id || null,
+        paymentId: completedPayment?.id || null,
+        paymentStatus: "COMPLETED",
+        amountAed: completedPayment?.amountAed ? Number(completedPayment.amountAed) : serviceFeeAed,
+        checkoutUrl: null,
+        checkoutId: null,
+        user: {
+          id: account.id,
+          email: account.email,
+          name: account.fullName,
         },
       });
     }
