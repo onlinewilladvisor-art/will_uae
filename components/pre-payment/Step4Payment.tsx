@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { PrePaymentJourneyState } from "@/types/pre-payment";
+import { trackInitiateCheckout } from "@/lib/analytics";
 
 interface Step4PaymentProps {
   state: PrePaymentJourneyState;
@@ -49,6 +50,19 @@ export function Step4Payment({
   const [pollStatusText, setPollStatusText] = useState<string | null>(null);
   const [simulating, setSimulating] = useState(false);
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const checkoutTrackedRef = useRef(false);
+  const checkoutAttemptRef = useRef<string>(`${Date.now()}`);
+
+  // Fire InitiateCheckout once when Step 4 Payment screen is shown (StrictMode-guarded)
+  useEffect(() => {
+    if (checkoutTrackedRef.current) return;
+    checkoutTrackedRef.current = true;
+    trackInitiateCheckout({
+      applicationId: state.applicationId || "pre-checkout",
+      packageType: state.packageType,
+      attemptId: checkoutAttemptRef.current,
+    });
+  }, [state.applicationId, state.packageType]);
 
   // Keep activeAppId in sync if state.applicationId updates
   useEffect(() => {

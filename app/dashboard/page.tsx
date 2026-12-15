@@ -32,6 +32,7 @@ import { OwaFooter } from "@/components/common/OwaFooter";
 import { CustomerSubNav } from "@/components/navigation/CustomerSubNav";
 import { useAuth } from "@/context/AuthContext";
 import { AccountSettingsModal } from "@/components/account/AccountSettingsModal";
+import { trackPurchaseCompleted } from "@/lib/analytics";
 
 const CHECKLIST_SECTIONS: { id: OwaSectionId; title: string; subtitle: string }[] = [
   {
@@ -215,6 +216,21 @@ function DashboardContent() {
     activeApp?.isPaid ||
     activeApp?.payments?.some((p: any) => p.status === "COMPLETED")
   );
+
+  // Fire Purchase once when returning from Nomod hosted checkout with a confirmed payment
+  useEffect(() => {
+    if (paymentNotification !== "nomod_return" || !isOwaFeePaid) return;
+    const completedPayment =
+      (initialPayment?.status === "COMPLETED" ? initialPayment : null) ||
+      payments.find((p: any) => p.status === "COMPLETED");
+    const paymentId = completedPayment?.id || completedPayment?.transactionRef;
+    if (!paymentId) return;
+    trackPurchaseCompleted({
+      paymentId: String(paymentId),
+      packageType: activeApp?.packageType,
+      valueAed: activeApp?.packageType === "COUPLES" ? 1799 : 999,
+    });
+  }, [paymentNotification, isOwaFeePaid, initialPayment, payments, activeApp?.packageType]);
   const isCourtFeePaid = Boolean(
     courtPayment?.status === "COMPLETED" ||
     primaryWill?.courtPaymentVerified ||

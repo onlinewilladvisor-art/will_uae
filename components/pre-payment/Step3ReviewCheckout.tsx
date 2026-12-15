@@ -6,6 +6,7 @@ import {
   PrePaymentJourneyState,
   PrePaymentInclusionTab,
 } from "@/types/pre-payment";
+import { trackLeadVerified } from "@/lib/analytics";
 
 interface Step3ReviewCheckoutProps {
   state: PrePaymentJourneyState;
@@ -101,6 +102,14 @@ export function Step3ReviewCheckout({
       if (data.hasPaidApplication && data.existingApplicationId) {
         setExistingPaidAppId(data.existingApplicationId);
       }
+      trackLeadVerified({
+        applicationOrUserId:
+          data.existingApplicationId ||
+          state.applicationId ||
+          data.user?.id ||
+          "verified-user",
+        packageType: state.packageType,
+      });
       onVerifyEmail?.(true);
       setErrors([]);
     } catch (err: any) {
