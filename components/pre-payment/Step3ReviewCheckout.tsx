@@ -311,9 +311,9 @@ export function Step3ReviewCheckout({
                       <path d="m165 111 6 6 12-14" fill="none" stroke="#245c4a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     <div>
-                      <span className="eyebrow">AFTER REVIEW AND COURT PAYMENT</span>
-                      <strong>ADJD court submission</strong>
-                      <p>OWA prepares and submits your completed application to ADJD after review and direct payment of the court fee. ADJD handles the registration decision.</p>
+                      <span className="eyebrow">AFTER YOU APPROVE YOUR WILL</span>
+                      <strong>ADJD application and court fee</strong>
+                      <p>After we submit your Will application through the ADJD court portal, sign in with your UAE Pass and pay the court fee when requested. We then book your video notarization appointment.</p>
                     </div>
                   </section>
                 )}
@@ -629,7 +629,7 @@ export function Step3ReviewCheckout({
             <details>
               <summary>When do I pay the ADJD fee?</summary>
               <p>
-                We review and submit your completed application to ADJD. You pay the court fee directly to ADJD when requested.
+                After we submit your Will application through the ADJD court portal, sign in with your UAE Pass and pay the court fee when requested. We then book your video notarization appointment.
               </p>
             </details>
           </div>

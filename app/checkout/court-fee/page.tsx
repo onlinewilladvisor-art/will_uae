@@ -97,10 +97,32 @@ function CourtFeeReplacementContent() {
           <div className="hidden sm:block h-4 w-px bg-[#E5E0D8]" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e8f4ee] text-[#1f5a3d]">
-                <CheckCircle2 className="w-3 h-3 text-[#1f5a3d]" />
-                Draft Approved for Review
-              </span>
+              {(() => {
+                const st = activeApp?.status || "IN_PROGRESS";
+                const isReadyOrBeyond = [
+                  "DRAFT_READY",
+                  "COURT_FEE_PENDING",
+                  "AWAITING_ADMIN_VERIFICATION",
+                  "UNDER_ADMIN_REVIEW",
+                  "READY_FOR_SUBMISSION",
+                  "SUBMITTED_TO_ADJD",
+                  "REGISTRATION_COMPLETED",
+                ].includes(st);
+                return (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      isReadyOrBeyond
+                        ? "bg-[#e8f4ee] text-[#1f5a3d]"
+                        : "bg-[#FFF4E5] text-[#95652B]"
+                    }`}
+                  >
+                    <CheckCircle2
+                      className={`w-3 h-3 ${isReadyOrBeyond ? "text-[#1f5a3d]" : "text-[#95652B]"}`}
+                    />
+                    {isReadyOrBeyond ? "Draft Approved for Review" : "Draft in Preparation"}
+                  </span>
+                );
+              })()}
               <h1 className="text-xs sm:text-sm font-serif font-bold text-[#0B1528]">
                 ADJD Court Will Document
               </h1>

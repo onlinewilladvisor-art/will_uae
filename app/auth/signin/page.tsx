@@ -152,6 +152,25 @@ export default function SignInPage() {
           <span>Sign up</span>
         </Link>
       </div>
+
+      {/* Recovery Help for Locked-Out or Payment Issues (Page 8) */}
+      <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8] space-y-2.5 text-left">
+        <div className="text-xs font-semibold text-[#0B1528]">
+          Need help with a payment or sign-in issue?
+        </div>
+        <p className="text-[11px] text-gray-600 leading-relaxed">
+          Use the email you verified at checkout. If you still can&apos;t access your account, ask our team for help.
+        </p>
+        <a
+          href="https://wa.me/message/LSVU6M6BKVASD1"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1528] hover:bg-[#1a2947] text-white text-xs font-semibold transition-colors"
+        >
+          <span>Ask our team on WhatsApp</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </a>
+      </div>
     </div>
   );
 }

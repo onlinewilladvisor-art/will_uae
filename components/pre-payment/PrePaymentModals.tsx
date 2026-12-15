@@ -116,33 +116,38 @@ export function PrePaymentModals({
               </button>
             </div>
             <div className="modalbody">
-              <p>Get clarity on your package and documents before starting.</p>
+              <p>Get help with your package, eligibility or documents before paying.</p>
               <div className="pre-faq">
                 <details open>
                   <summary>Not sure about a scope question?</summary>
                   <p>
-                    The OWA team should check your situation before payment if you answer No to age, nationality or UAE assets.
+                    If you’re unsure how to answer, select <strong>Chat before you pay</strong>. The assistant can direct you to our team if your application needs a review.
                   </p>
                 </details>
                 <details>
                   <summary>Missing a passport?</summary>
                   <p>
-                    Passports are needed for everyone named in the Will. After payment you can raise a ticket to discuss missing documents; support does not waive the requirement automatically.
+                    You’ll upload documents after payment. If a passport is missing, select <strong>Chat before you pay</strong> so we can guide you on what to do next.
                   </p>
                 </details>
               </div>
-              <div className="callout pre-gap">
-                <span>
-                  The website chatbot will be integrated later. This sample does not send a message. Support tickets unlock only after OWA payment.
-                </span>
+              <div className="pre-gap" style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
+                <a
+                  href="https://wa.me/message/LSVU6M6BKVASD1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn primary"
+                >
+                  Chat before you pay
+                </a>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  onClick={onClose}
+                >
+                  Return to application
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn primary pre-gap"
-                onClick={onClose}
-              >
-                Return to application
-              </button>
             </div>
           </>
         )}

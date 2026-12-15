@@ -398,7 +398,7 @@ export function Step4Payment({
 
           {/* Polling / Status feedback */}
           {hasOpenedNomod && (
-            <div className="p-3 bg-[#FAF7F3] border border-[#E4D8C7] rounded-xl text-xs mt-4">
+            <div className="p-3.5 bg-[#FAF7F3] border border-[#E4D8C7] rounded-xl text-xs mt-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[#27173B] flex items-center gap-1.5">
                   {isPolling && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6D41]" />}
@@ -406,12 +406,25 @@ export function Step4Payment({
                 </span>
                 <button
                   type="button"
-                  className="link text-xs font-semibold text-[#8C6D41] hover:underline"
+                  className="link text-xs font-semibold text-[#8C6D41] hover:underline shrink-0"
                   onClick={handleManualCheckStatus}
                   disabled={isPolling}
                 >
                   Check status
                 </button>
+              </div>
+              <p className="text-[11px] text-[#5B5268] leading-relaxed">
+                If your bank shows a charge and your questionnaire is still locked, contact our team before trying another payment.
+              </p>
+              <div>
+                <a
+                  href="https://wa.me/message/LSVU6M6BKVASD1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E4D8C7] text-[11px] font-semibold text-[#27173B] hover:border-[#8C6D41] transition-colors"
+                >
+                  Get payment help on WhatsApp
+                </a>
               </div>
             </div>
           )}

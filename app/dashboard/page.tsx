@@ -23,6 +23,7 @@ import {
   Users,
   Settings,
   LogOut,
+  X,
 } from "lucide-react";
 import { useOwaStore } from "@/store/useOwaStore";
 import { ApplicationStatus } from "@prisma/client";
@@ -121,12 +122,15 @@ function DashboardContent() {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<"profile" | "email">("profile");
+  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
   const {
     application,
     applicationId,
     activeWillIndex,
     setActiveWillIndex,
+    setApplication,
+    setApplicationId,
     isSectionComplete,
     loadApplicationFromDb,
   } = useOwaStore();
@@ -161,6 +165,8 @@ function DashboardContent() {
         .then((data) => {
           if (data?.success && data.application) {
             setAppData(data.application);
+            setApplication(data.application);
+            setApplicationId(data.application.id);
           }
         })
         .catch((err) => console.error("Failed to load application:", err))
@@ -177,6 +183,8 @@ function DashboardContent() {
         .then((data) => {
           if (data?.success && data.application) {
             setAppData(data.application);
+            setApplication(data.application);
+            setApplicationId(data.application.id);
           }
         })
         .catch((err) => console.error("Failed to load current application:", err))
@@ -189,11 +197,14 @@ function DashboardContent() {
   const stageInfo = STAGE_LABELS[stage] || STAGE_LABELS.IN_PROGRESS;
 
   const isCouples = activeApp?.packageType === "COUPLES";
-  const currentWill = activeApp?.wills?.find((w: any) => w.willIndex === activeWillIndex) || activeApp?.wills?.[0];
-  const primaryWill = activeApp?.wills?.[0];
+  const normalizedWillIndex = activeWillIndex === 2 ? 2 : 1;
+  const primaryWill = activeApp?.wills?.find((w: any) => w.willIndex === 1) || activeApp?.wills?.[0];
+  const partnerWill = activeApp?.wills?.find((w: any) => w.willIndex === 2) || activeApp?.wills?.[1];
+  const currentWill = normalizedWillIndex === 2 ? (partnerWill || primaryWill) : primaryWill;
 
-  const testatorName = currentWill?.testatorPerson?.fullName || activeApp?.account?.fullName || "You";
-  const partnerWill = activeApp?.wills?.find((w: any) => w.willIndex !== activeWillIndex);
+  const testatorName =
+    currentWill?.testatorPerson?.fullName ||
+    (normalizedWillIndex === 2 ? "Partner 2" : activeApp?.account?.fullName || "You");
   const partnerName = partnerWill?.testatorPerson?.fullName || "Partner";
 
   const payments = activeApp?.payments || [];
@@ -247,7 +258,9 @@ function DashboardContent() {
     return "review";
   }, [isSectionComplete]);
 
-  const queryParamStr = activeApp?.id ? `?applicationId=${activeApp.id}` : "";
+  const queryParamStr = activeApp?.id
+    ? `?applicationId=${activeApp.id}&willIndex=${normalizedWillIndex}`
+    : `?willIndex=${normalizedWillIndex}`;
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#29213F]">
@@ -277,9 +290,9 @@ function DashboardContent() {
               <div className="flex items-center gap-1.5 bg-[#F7F4FC] border border-[#E4DFEE] p-1.5 rounded-xl text-xs font-medium">
                 <button
                   type="button"
-                  onClick={() => setActiveWillIndex(0)}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    activeWillIndex === 0
+                  onClick={() => setActiveWillIndex(1)}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    normalizedWillIndex === 1
                       ? "bg-[#6243AD] text-white font-bold shadow-2xs"
                       : "text-gray-600 hover:text-[#29213F]"
                   }`}
@@ -288,9 +301,9 @@ function DashboardContent() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveWillIndex(1)}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    activeWillIndex === 1
+                  onClick={() => setActiveWillIndex(2)}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    normalizedWillIndex === 2
                       ? "bg-[#6243AD] text-white font-bold shadow-2xs"
                       : "text-gray-600 hover:text-[#29213F]"
                   }`}
@@ -522,9 +535,9 @@ function DashboardContent() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {primaryWill && (
+                {currentWill && (
                   <Link
-                    href={`/will/${primaryWill.id}`}
+                    href={`/will/${currentWill.id}`}
                     className="px-4 py-2.5 bg-white border border-[#E4DFEE] hover:border-[#6243AD] text-[#6243AD] text-xs font-bold rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition-all"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -593,9 +606,18 @@ function DashboardContent() {
               </div>
 
               {isOwaFeePaid ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDF5F0] text-[#366D58]">
-                  ✓ Paid · receipt verified
-                </span>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDF5F0] text-[#366D58]">
+                    ✓ Paid · receipt verified
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsReceiptOpen(true)}
+                    className="text-xs font-semibold text-[#6243AD] hover:underline cursor-pointer"
+                  >
+                    View receipt →
+                  </button>
+                </div>
               ) : (
                 <Link
                   href="/start?step=4"
@@ -655,6 +677,98 @@ function DashboardContent() {
         onClose={() => setIsSettingsOpen(false)}
         initialTab={settingsTab}
       />
+
+      {/* OWA Payment Receipt Modal (Page 10) */}
+      {isReceiptOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="owa-receipt-title"
+          onClick={() => setIsReceiptOpen(false)}
+        >
+          <div
+            className="bg-white border border-[#E4DFEE] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#EEE9F3] pb-3">
+              <div>
+                <div className="text-[10px] tracking-wider uppercase font-bold text-[#6243AD] font-mono">
+                  PAYMENT RECEIPT
+                </div>
+                <h3 id="owa-receipt-title" className="font-serif text-lg font-bold text-[#29213F]">
+                  Online Wills Advisor
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsReceiptOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                aria-label="Close receipt"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="flex justify-between py-1 border-b border-gray-100">
+                <span className="text-gray-500">Package</span>
+                <strong className="text-[#29213F]">
+                  {isCouples ? "Wills for Couples (2 Wills)" : "Individual Will"}
+                </strong>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-100">
+                <span className="text-gray-500">Amount Paid</span>
+                <strong className="text-[#29213F] font-mono">
+                  AED {initialPayment?.amountAed ? Number(initialPayment.amountAed).toLocaleString("en-US") : isCouples ? "1,799" : "999"}
+                </strong>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-100">
+                <span className="text-gray-500">Status</span>
+                <span className="font-bold text-[#366D58]">Verified · Paid</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-100">
+                <span className="text-gray-500">Reference</span>
+                <span className="font-mono text-[#29213F]">
+                  {initialPayment?.transactionRef || activeApp?.id}
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-100">
+                <span className="text-gray-500">Date</span>
+                <span className="text-[#29213F]">
+                  {initialPayment?.createdAt
+                    ? new Date(initialPayment.createdAt).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "Verified"}
+                </span>
+              </div>
+              <p className="text-[11px] text-gray-500 pt-1 leading-relaxed">
+                Collected via Nomod by Juris Zone Corporate Services Provider (CSP) CO. LLC on behalf of Online Wills Advisor (SP LEGAL FZ LLC).
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-3.5 py-2 rounded-lg border border-[#E4DFEE] text-xs font-semibold text-[#29213F] hover:bg-[#FAF9FC]"
+              >
+                Print receipt
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsReceiptOpen(false)}
+                className="px-4 py-2 rounded-lg bg-[#6243AD] text-white text-xs font-semibold hover:bg-[#443074]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

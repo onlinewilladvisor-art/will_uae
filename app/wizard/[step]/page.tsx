@@ -82,12 +82,20 @@ function WizardStepContent() {
     saveCurrentSectionToDb,
     setCurrentSection,
     setNavigatingSection,
+    setActiveWillIndex,
   } = useOwaStore();
 
   const rawAppIdQuery = searchParams.get("applicationId");
   const appIdQuery = rawAppIdQuery && !rawAppIdQuery.startsWith("draft-") ? rawAppIdQuery : null;
+  const willIndexQuery = searchParams.get("willIndex");
 
   const syncedRef = React.useRef(false);
+
+  useEffect(() => {
+    if (willIndexQuery === "1" || willIndexQuery === "2") {
+      setActiveWillIndex(Number(willIndexQuery));
+    }
+  }, [willIndexQuery, setActiveWillIndex]);
 
   useEffect(() => {
     if (appIdQuery) {

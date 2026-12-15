@@ -324,6 +324,37 @@ export function Step1ChoosePackage({
         </div>
       )}
 
+      {/* Partner Age Ineligible -> Offer Individual Will Switch (Page 2) */}
+      {isCouples && state.partnerApplicant.age21 === false && errors.length > 0 && (
+        <div className="card pre-gap" style={{ padding: "1.25rem 1.5rem", borderLeft: "4px solid #382852" }}>
+          <strong style={{ display: "block", fontSize: "0.95rem", color: "#231a30", marginBottom: "0.35rem" }}>
+            Partner eligibility message
+          </strong>
+          <p style={{ fontSize: "0.9rem", color: "#4c435a", margin: "0 0 1rem 0", lineHeight: 1.5 }}>
+            Your partner is ineligible for the Wills for Couples package. If you meet the requirements, you can create an Individual Will for yourself.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                onUpdatePackage("INDIVIDUAL");
+                setErrors([]);
+              }}
+            >
+              Switch to Individual Will
+            </button>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={onOpenHelp}
+            >
+              Chat before you pay
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Bottom Actions */}
       <div className="actions">
         <button
