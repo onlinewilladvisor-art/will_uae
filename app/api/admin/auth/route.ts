@@ -23,6 +23,13 @@ export async function POST(req: NextRequest) {
     const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).toLowerCase().trim();
     const adminPassword = process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD;
 
+    if (!adminEmail || !adminPassword) {
+      return NextResponse.json(
+        { success: false, error: "Admin credentials are not configured on server." },
+        { status: 500 }
+      );
+    }
+
     // Check credentials against configured admin credentials
     const isEmailValid = cleanEmail === adminEmail;
     const isPasswordValid = password === adminPassword;

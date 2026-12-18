@@ -2,7 +2,13 @@
 export const SESSION_COOKIE_NAME = "will_session";
 export const ADMIN_COOKIE_NAME = "adjd_admin_session";
 
-const AUTH_SECRET = process.env.AUTH_SECRET || "uae-will-adjd-civil-court-secret-key-2026-production";
+function getAuthSecret(): string {
+  const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET or JWT_SECRET environment variable is not configured.");
+  }
+  return secret;
+}
 
 function base64urlToBytes(base64url: string): Uint8Array {
   let base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
@@ -61,7 +67,7 @@ export async function verifySessionTokenEdge(token: string): Promise<EdgeSession
     if (parts.length !== 2) return null;
 
     const [encodedPayload, signature] = parts;
-    const expectedSig = await signHmac(encodedPayload, AUTH_SECRET);
+    const expectedSig = await signHmac(encodedPayload, getAuthSecret());
     if (expectedSig !== signature) return null;
 
     const payloadBytes = base64urlToBytes(encodedPayload);
@@ -84,7 +90,7 @@ export async function verifyAdminSessionTokenEdge(token: string): Promise<EdgeAd
     if (parts.length !== 2) return null;
 
     const [encodedPayload, signature] = parts;
-    const expectedSig = await signHmac(encodedPayload, AUTH_SECRET);
+    const expectedSig = await signHmac(encodedPayload, getAuthSecret());
     if (expectedSig !== signature) return null;
 
     const payloadBytes = base64urlToBytes(encodedPayload);

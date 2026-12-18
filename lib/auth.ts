@@ -2,15 +2,22 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-const AUTH_SECRET = process.env.AUTH_SECRET || "uae-will-adjd-civil-court-secret-key-2026-production";
+function getAuthSecret(): string {
+  const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET or JWT_SECRET environment variable is not configured.");
+  }
+  return secret;
+}
+
 export const SESSION_COOKIE_NAME = "will_session";
 export const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 // Admin Authentication Constants
 export const ADMIN_COOKIE_NAME = "adjd_admin_session";
 export const ADMIN_DURATION_SECONDS = 60 * 60 * 24; // 24 hours
-export const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@launchpit.ae";
-export const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Admin@ADJD2026!";
+export const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || "";
+export const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 
 // Password utilities
 export async function hashPassword(password: string): Promise<string> {
@@ -78,7 +85,7 @@ export async function createSessionToken(user: {
     expiresAt: Math.floor(Date.now() / 1000) + SESSION_DURATION_SECONDS,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = await sign(encodedPayload, AUTH_SECRET);
+  const signature = await sign(encodedPayload, getAuthSecret());
   return `${encodedPayload}.${signature}`;
 }
 
@@ -89,7 +96,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
     if (parts.length !== 2) return null;
 
     const [encodedPayload, signature] = parts;
-    const isValid = await verify(encodedPayload, signature, AUTH_SECRET);
+    const isValid = await verify(encodedPayload, signature, getAuthSecret());
     if (!isValid) return null;
 
     const json = Buffer.from(encodedPayload, "base64url").toString("utf-8");
@@ -202,7 +209,7 @@ export async function createAdminSessionToken(email = DEFAULT_ADMIN_EMAIL): Prom
     expiresAt: Math.floor(Date.now() / 1000) + ADMIN_DURATION_SECONDS,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = await sign(encodedPayload, AUTH_SECRET);
+  const signature = await sign(encodedPayload, getAuthSecret());
   return `${encodedPayload}.${signature}`;
 }
 
@@ -212,7 +219,7 @@ export async function verifyAdminSessionToken(token: string): Promise<AdminSessi
     if (parts.length !== 2) return null;
 
     const [encodedPayload, signature] = parts;
-    const isValid = await verify(encodedPayload, signature, AUTH_SECRET);
+    const isValid = await verify(encodedPayload, signature, getAuthSecret());
     if (!isValid) return null;
 
     const json = Buffer.from(encodedPayload, "base64url").toString("utf-8");
