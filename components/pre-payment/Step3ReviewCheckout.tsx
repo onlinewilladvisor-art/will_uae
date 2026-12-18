@@ -71,7 +71,7 @@ export function Step3ReviewCheckout({
         throw new Error(data.error || "Failed to dispatch verification code.");
       }
       setOtpSent(true);
-      setResendCooldown(120);
+      setResendCooldown(60);
       if (data.debugCode) {
         setDebugCode(data.debugCode);
       }

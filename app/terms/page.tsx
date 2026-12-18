@@ -108,17 +108,21 @@ export default function TermsPage() {
               </h2>
             </div>
             <p>
-              We stand behind the quality of our legal preparation service. The following refund policy applies to all clients:
+              The following refund and cancellation policy applies to all Online Wills Advisor preparation fees:
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>100% Full Refund:</strong> If you request a cancellation prior to completing Section 5 of the questionnaire or before your first bilingual draft is generated, you will receive a full 100% refund of the OWA preparation fee, no questions asked.
+                <strong>Non-Refundable After Payment:</strong> Once payment is completed, the OWA preparation fee is non-refundable.
               </li>
               <li>
-                <strong>Post-Draft Generation:</strong> Once your bilingual English/Arabic draft has been generated and submitted for legal specialist review, document preparation services have been rendered. In such cases, fees are non-refundable except in the unlikely event that our legal team cannot generate a court-compliant draft due to technical or jurisdictional limitations.
+                <strong>Escalations &amp; Billing Inquiries:</strong> If you have a specific issue or escalation regarding your order, please contact our team at{" "}
+                <a href="mailto:support@onlinewillsadvisor.com" className="text-[#8C6D41] hover:underline font-semibold">
+                  support@onlinewillsadvisor.com
+                </a>{" "}
+                (Monday to Friday, 9am–6pm UAE time; replies within 1 business day).
               </li>
               <li>
-                <strong>ADJD Court Rejection Guarantee:</strong> If the Abu Dhabi Judicial Department rejects your Will due to a drafting or procedural error on our platform, we will rectify the document and resubmit it at zero additional cost, or issue a full refund of our service fee.
+                <strong>ADJD Court Rejection Rectification:</strong> If the Abu Dhabi Judicial Department rejects your Will due to a drafting or procedural error on our platform, we will rectify the document and resubmit it at zero additional cost.
               </li>
             </ul>
           </section>

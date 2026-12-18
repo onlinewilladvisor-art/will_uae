@@ -15,4 +15,5 @@ Recorded on 2026-12-15 per user instructions.
 4. **Page 11 — Six Paid Questionnaire Sections QA:** Skipped (manual staging verification checklist).
 5. **Page 12 — Support Ticket Path & Release Checks:** Skipped (manual staging verification checklist).
 6. **Page 13 — Botpress Webchat Embed Integration:** Skipped for now; will be wired after pre-Botpress fixes are verified and published Botpress Webchat embed code is supplied.
+7. **Botpress Cross-Domain Chat History (`onlinewillsadvisor.com` ↔ `app.onlinewillsadvisor.com`):** **PM confirmed (2026-12-18):** Use a shared custom cookie on `domain=.onlinewillsadvisor.com` (coordinated with Developer 1 on `onlinewillsadvisor.com`) so both sites pass the same Botpress user/session identifier when initializing Webchat.
 

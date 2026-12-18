@@ -653,13 +653,6 @@ function DashboardContent() {
                   AED {isCouples ? "1,900 for two Wills" : "950 for one Will"}, payable directly to ADJD. This amount is not collected by OWA.
                 </p>
               </div>
-
-              <Link
-                href={`/checkout/court-fee${queryParamStr}`}
-                className="text-xs font-semibold text-[#6243AD] hover:underline inline-flex items-center gap-1 pt-1"
-              >
-                <span>View court payment guidance →</span>
-              </Link>
             </div>
 
             {/* In-App Support Callout Box */}

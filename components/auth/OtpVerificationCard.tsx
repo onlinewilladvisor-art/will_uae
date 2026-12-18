@@ -81,10 +81,10 @@ export function OtpVerificationCard() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl border border-[#E5E0D8] p-8 shadow-sm">
+    <div className="w-full max-w-md mx-auto bg-[#FFFEFA] rounded-2xl border border-[#E4DFEE] p-7 shadow-2xs">
 
-      <div className="text-center mb-6">
-        <h2 className="text-xl font-serif font-bold text-[#0B1528]">
+      <div className="text-center mb-5">
+        <h2 className="text-xl font-serif font-bold text-[#29213F]">
           {step === "EMAIL" ? "Sign In with Email OTP" : "Enter Verification Code"}
         </h2>
         <p className="text-xs text-gray-500 mt-1">
@@ -127,7 +127,7 @@ export function OtpVerificationCard() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#E5E0D8] text-sm focus:outline-none focus:border-[#A37E44] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E4DFEE] bg-white text-sm text-[#29213F] focus:outline-none focus:border-[#6243AD] transition-all"
               />
             </div>
           </div>
@@ -135,7 +135,7 @@ export function OtpVerificationCard() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-lg bg-[#A37E44] hover:bg-[#8C6B37] text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-[#6243AD] hover:bg-[#443074] text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -162,7 +162,7 @@ export function OtpVerificationCard() {
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="123456"
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#E5E0D8] text-sm font-mono tracking-widest text-center text-lg focus:outline-none focus:border-[#A37E44] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E4DFEE] bg-white text-sm font-mono tracking-widest text-center text-lg text-[#29213F] focus:outline-none focus:border-[#6243AD] transition-all"
               />
             </div>
           </div>
@@ -170,7 +170,7 @@ export function OtpVerificationCard() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-lg bg-[#A37E44] hover:bg-[#8C6B37] text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-[#6243AD] hover:bg-[#443074] text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

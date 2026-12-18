@@ -239,7 +239,7 @@ function CustomerSupportContent() {
                 ) : (
                   <span className="flex items-center gap-1.5 text-[#1f5a3d] font-medium bg-[#e8f4ee] px-2.5 py-1 rounded-full border border-[#b9dcc9]">
                     <Check className="w-3.5 h-3.5 text-[#1f5a3d]" />
-                    <span>Live with legal team</span>
+                    <span>Legal team replies Mon–Fri, 9am–6pm UAE</span>
                   </span>
                 )}
               </div>

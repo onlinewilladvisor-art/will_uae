@@ -131,7 +131,7 @@ export function AccountSettingsModal({
         throw new Error(data.error || "Failed to dispatch verification code.");
       }
       setOtpSent(true);
-      setResendCooldown(120);
+      setResendCooldown(60);
       setEmailMessage({
         type: "success",
         text: `A 6-digit verification code has been dispatched to ${clean}. Please check your inbox.`,
