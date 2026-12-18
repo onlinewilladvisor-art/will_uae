@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { PrePaymentModalType } from "@/types/pre-payment";
+import { openBotpressOrWhatsApp } from "@/lib/botpress";
 
 interface PrePaymentModalsProps {
   activeModal: PrePaymentModalType;
@@ -132,14 +133,16 @@ export function PrePaymentModals({
                 </details>
               </div>
               <div className="pre-gap" style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
-                <a
-                  href="https://wa.me/message/LSVU6M6BKVASD1"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
                   className="btn primary"
+                  onClick={() => {
+                    onClose();
+                    openBotpressOrWhatsApp();
+                  }}
                 >
                   Chat before you pay
-                </a>
+                </button>
                 <button
                   type="button"
                   className="btn secondary"

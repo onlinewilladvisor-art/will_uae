@@ -22,6 +22,7 @@ import { Step4Payment } from "./Step4Payment";
 import { PrePaymentModals } from "./PrePaymentModals";
 import { OwaFooter } from "@/components/common/OwaFooter";
 import { trackPurchaseCompleted } from "@/lib/analytics";
+import { BotpressPrePaymentWidget } from "@/components/botpress/BotpressPrePaymentWidget";
 
 const DRAFT_STORAGE_KEY = "owa_prepayment_draft_v2";
 
@@ -388,6 +389,9 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
           />
         )}
       </main>
+
+      {/* Botpress Webchat (Pre-payment Steps 1-3 only; unmounted on Step 4 & post-payment) */}
+      <BotpressPrePaymentWidget enabled={state.step <= 3} />
 
       {/* Footer matching OWA official specification (no dead links) */}
       <OwaFooter />
