@@ -346,7 +346,8 @@ export function Step4Payment({
               <span>Your answers are saved. You can try again below.</span>
             </div>
           )}
-          {/* 1 AED Testing Mode Toggle */}
+          {/* 1 AED Testing Mode Toggle (Development only) */}
+          {process.env.NODE_ENV !== "production" && (
           <div className="flex items-center justify-between p-2.5 mb-3 rounded-lg bg-[#F8F5FC] border border-[#E2D7ED] text-xs">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -362,6 +363,7 @@ export function Step4Payment({
               <span>Use 1 AED Test Link</span>
             </label>
           </div>
+          )}
 
           <div className="saas-total">
             <span>Payable now {is1AedTestMode && <span className="text-xs font-normal text-emerald-700">(Test Mode)</span>}</span>
@@ -387,7 +389,8 @@ export function Step4Payment({
             )}
           </button>
 
-          {/* Instant Simulation Action for Dev & Production Testing */}
+          {/* Instant Simulation Action (Development only) */}
+          {process.env.NODE_ENV !== "production" && (
           <div className="mt-2 text-center">
             <button
               type="button"
@@ -405,6 +408,7 @@ export function Step4Payment({
               )}
             </button>
           </div>
+          )}
 
           <p className="saas-nocharge">
             Payment is collected on Nomod by Juris Zone Corporate Services Provider (CSP) CO. LLC.
@@ -449,7 +453,8 @@ export function Step4Payment({
         Already paid? Your questionnaire unlocks automatically upon payment receipt. If needed, click &lsquo;Check status&rsquo; or sign in with your email.
       </p>
 
-      {/* Testing & Verification Controls (Available for Development and Testing) */}
+      {/* Testing & Verification Controls (Development only) */}
+      {process.env.NODE_ENV !== "production" && (
       <div className="flex flex-wrap items-center justify-center gap-4 my-4">
         <a
           href={NOMOD_LINKS.TEST_1_AED}
@@ -470,6 +475,7 @@ export function Step4Payment({
           {simulating ? "Simulating payment..." : "⚡ Simulate test payment (Bypass Nomod)"}
         </button>
       </div>
+      )}
 
       {/* Footer Navigation */}
       <div className="saas-checkout-foot">

@@ -33,7 +33,9 @@ export async function POST(req: NextRequest) {
     // Generate 6-digit OTP in database (15-min expiry)
     const code = await generateOtp(account.id);
 
-    console.log(`[AUTH-OTP] Generated Security Code for ${cleanEmail}: ${code}`);
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[AUTH-OTP] Generated Security Code for ${cleanEmail}: ${code}`);
+    }
 
     // Dispatch live email via Hostinger SMTP
     const emailSent = await sendOTPEmail(cleanEmail, code);

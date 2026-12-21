@@ -25,7 +25,9 @@ export async function POST(req: NextRequest) {
     const data = body.data || body;
     const eventType = String(body.type || body.event || "").toLowerCase();
     const txId = String(data.id || data.transactionId || data.checkout_id || body.id || "");
-    const isSimulation = String(txId).startsWith("SIM-NOMOD-") || body.isSimulation === true || data.isSimulation === true;
+    const isSimulation =
+      process.env.NODE_ENV !== "production" &&
+      (String(txId).startsWith("SIM-NOMOD-") || body.isSimulation === true || data.isSimulation === true);
 
     // Enforce Svix (or legacy HMAC) signature check for live non-simulated webhooks when secret is configured
     if (!isSimulation && secret) {

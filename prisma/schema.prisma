@@ -70,14 +70,21 @@ enum FlagSeverity {
 }
 
 model Account {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  fullName     String
-  phoneNumber  String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  applications Application[]
-  otps         OtpToken[]
+  id             String        @id @default(cuid())
+  email          String        @unique
+  fullName       String
+  phoneNumber    String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  utmContent     String?
+  utmTerm        String?
+  landingPage    String?
+  referrerDomain String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  applications   Application[]
+  otps           OtpToken[]
 }
 
 model OtpToken {

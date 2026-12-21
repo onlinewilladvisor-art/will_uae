@@ -106,7 +106,7 @@ export async function createNomodCheckoutSession(
       email: params.email.trim().toLowerCase(),
       ...(params.phoneNumber?.trim() ? { phone_number: params.phoneNumber.trim() } : {}),
     },
-    success_url: `${baseUrl}/dashboard?appId=${encodeURIComponent(params.applicationId)}&payment=nomod_return`,
+    success_url: `${baseUrl}/checkout/confirmed?appId=${encodeURIComponent(params.applicationId)}&payment=nomod_return`,
     failure_url: `${baseUrl}/start?step=4&payment=failed`,
     cancelled_url: `${baseUrl}/start?step=4&payment=cancelled`,
   };

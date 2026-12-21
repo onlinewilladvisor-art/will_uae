@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth-otp";
+import { getAdminSession } from "@/lib/auth";
 import { TicketStatus } from "@prisma/client";
 import { sendTicketReplyToUser, sendTicketAlertToSupport } from "@/lib/email";
 
@@ -11,15 +12,23 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    const adminSession = await getAdminSession(req);
     const session = await getCurrentSession();
+    if (!adminSession && !session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const {
       message,
-      senderRole = "CUSTOMER",
       senderName,
       updateStatus,
       fileUrl,
     } = body;
+    const senderRole = adminSession ? "ADMIN" : "CUSTOMER";
 
     if (!message || !message.trim()) {
       return NextResponse.json(
@@ -43,6 +52,13 @@ export async function POST(
       return NextResponse.json(
         { success: false, error: "Ticket not found" },
         { status: 404 }
+      );
+    }
+
+    if (!adminSession && session && ticket.application.accountId !== session.accountId) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden" },
+        { status: 403 }
       );
     }
 

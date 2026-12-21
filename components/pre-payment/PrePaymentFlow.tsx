@@ -21,8 +21,9 @@ import { Step3ReviewCheckout } from "./Step3ReviewCheckout";
 import { Step4Payment } from "./Step4Payment";
 import { PrePaymentModals } from "./PrePaymentModals";
 import { OwaFooter } from "@/components/common/OwaFooter";
-import { trackPurchaseCompleted } from "@/lib/analytics";
 import { BotpressPrePaymentWidget } from "@/components/botpress/BotpressPrePaymentWidget";
+import { MetaPixelPrePayment } from "@/components/analytics/MetaPixelPrePayment";
+import { captureFirstTouchUtm } from "@/lib/utm";
 
 const DRAFT_STORAGE_KEY = "owa_prepayment_draft_v2";
 
@@ -40,6 +41,7 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
 
   // Restore draft from localStorage on mount (hydration safety)
   useEffect(() => {
+    captureFirstTouchUtm();
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
@@ -301,19 +303,6 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
   };
 
   const handlePaymentConfirmed = async (data: any) => {
-    const paymentId =
-      data?.payment?.id ||
-      data?.paymentId ||
-      data?.transactionRef ||
-      data?.applicationId;
-    if (paymentId) {
-      trackPurchaseCompleted({
-        paymentId: String(paymentId),
-        packageType: state.packageType,
-        valueAed: state.packageType === "COUPLES" ? 1799 : 999,
-      });
-    }
-
     try {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch (e) {
@@ -325,12 +314,13 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
     if (onSuccess) {
       onSuccess(data);
     } else {
-      router.push(`/dashboard?appId=${data?.applicationId || ""}`);
+      router.push(`/checkout/confirmed?appId=${encodeURIComponent(data?.applicationId || "")}`);
     }
   };
 
   return (
     <div className="pre-wrapper">
+      <MetaPixelPrePayment trackStepChanges={true} />
       {/* Main Container */}
       <main id="main" className="pre-main">
         {/* 4-Step Stepper */}

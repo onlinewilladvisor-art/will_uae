@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft, Shield, Scale, FileText, CheckCircle2 } from "lucide-react";
 import { OwaFooter } from "@/components/common/OwaFooter";
-import { Navbar } from "@/components/Navbar";
 
 export const metadata = {
   title: "Service Terms & Refund Policy | Online Wills Advisor",
@@ -13,8 +12,6 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#FBF9F5] text-[#0B1528] flex flex-col justify-between selection:bg-[#E5D7C5] selection:text-[#0B1528]">
-      <Navbar />
-
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Breadcrumb */}
         <div className="mb-6">

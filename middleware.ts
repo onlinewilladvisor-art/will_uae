@@ -62,7 +62,6 @@ export async function middleware(req: NextRequest) {
   const isProtectedCustomerRoute =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/wizard") ||
-    pathname === "/checkout/court-fee" ||
     isWillOrPreviewRoute;
 
   if (isProtectedCustomerRoute) {
@@ -97,7 +96,6 @@ export const config = {
     "/wizard/:path*",
     "/will/:path*",
     "/preview",
-    "/checkout/court-fee",
   ],
 };
 

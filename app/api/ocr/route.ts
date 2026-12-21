@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { normalizeDobToIso } from "@/lib/dates";
+import { getCurrentSession } from "@/lib/auth-otp";
+import { getAdminSession } from "@/lib/auth";
 
 interface OcrExtractedData {
   fullName: string;
@@ -18,6 +20,12 @@ interface OcrExtractedData {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getCurrentSession();
+    const adminSession = await getAdminSession(req);
+    if (!session && !adminSession) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     const documentTypeHint = (formData.get("documentType") as string | null) || "AUTO";

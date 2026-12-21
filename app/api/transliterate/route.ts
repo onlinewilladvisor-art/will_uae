@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCurrentSession } from "@/lib/auth-otp";
+import { getAdminSession } from "@/lib/auth";
 
 // Fallback dictionary for instant lookup of common legal names
 const KNOWN_TRANSLITERATIONS: Record<string, string> = {
@@ -37,6 +39,12 @@ function tryDictionaryTransliteration(name: string): string | null {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getCurrentSession();
+    const adminSession = await getAdminSession(req);
+    if (!session && !adminSession) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     let body: any;
     try {
       body = await req.json();

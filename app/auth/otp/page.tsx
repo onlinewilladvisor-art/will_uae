@@ -1,10 +1,5 @@
-import React from "react";
-import { OtpVerificationCard } from "@/components/auth/OtpVerificationCard";
+import { redirect } from "next/navigation";
 
-export default function OtpPage() {
-  return (
-    <div className="flex-1 bg-[#FBF9F5] py-16 px-4 flex items-center justify-center">
-      <OtpVerificationCard />
-    </div>
-  );
+export default function OtpRedirectPage() {
+  redirect("/auth/signin");
 }

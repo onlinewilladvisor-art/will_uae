@@ -16,4 +16,6 @@ Recorded on 2026-12-15 per user instructions.
 5. **Page 12 — Support Ticket Path & Release Checks:** Skipped (manual staging verification checklist).
 6. **Page 13 — Botpress Webchat Embed Integration:** Skipped for now; will be wired after pre-Botpress fixes are verified and published Botpress Webchat embed code is supplied.
 7. **Botpress Cross-Domain Chat History (`onlinewillsadvisor.com` ↔ `app.onlinewillsadvisor.com`):** **PM confirmed (2026-12-18):** Use a shared custom cookie on `domain=.onlinewillsadvisor.com` (coordinated with Developer 1 on `onlinewillsadvisor.com`) so both sites pass the same Botpress user/session identifier when initializing Webchat.
+8. **Meta Pixel Phase 2 (Server-Side CAPI):** Pending (1) Phase 1 browser events verified in Meta Events Manager → Test Events, and (2) `META_CAPI_ACCESS_TOKEN` requested from PM (Dataset `1695021788796441`).
+9. **Security & Route Cleanup (`readme_v2.md`):** Pending — `/admin/login` Default Admin / Fill Demo removal, `/handbook` lock/removal, demo/simulate endpoints removal/403, legacy court-fee/auth routes, `/api/checkout/status` lookup hardening, and wills/tickets empty-list fix. Ask PM for any remaining required items together once ready.
 

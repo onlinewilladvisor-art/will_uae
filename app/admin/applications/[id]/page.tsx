@@ -279,6 +279,20 @@ export default function AdminApplicationDetailPage() {
                         <p className="font-medium text-gray-700 mt-0.5">{primaryWill.domicileCountry}</p>
                       </div>
                       <div>
+                        <span className="text-gray-400 font-mono text-[10px] uppercase">Lead Source</span>
+                        <p className="font-medium text-gray-700 mt-0.5">
+                          {[
+                            application.account?.utmSource,
+                            application.account?.utmMedium,
+                            application.account?.utmCampaign,
+                          ]
+                            .filter(Boolean)
+                            .join(" / ") ||
+                            application.account?.referrerDomain ||
+                            "Direct"}
+                        </p>
+                      </div>
+                      <div>
                         <span className="text-gray-400 font-mono text-[10px] uppercase">Address</span>
                         <p className="font-medium text-gray-700 mt-0.5 truncate">{testator.address || "Abu Dhabi, UAE"}</p>
                       </div>

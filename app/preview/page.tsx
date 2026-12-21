@@ -391,10 +391,10 @@ function PreviewContent() {
           </button>
 
           <Link
-            href={`/checkout/court-fee?applicationId=${activeApp?.id || queryAppId || ""}`}
+            href="/dashboard"
             className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#0B1528] hover:bg-[#1a2942] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
           >
-            <span>Approve & Submit →</span>
+            <span>Back to Dashboard →</span>
           </Link>
         </div>
       </nav>
@@ -429,10 +429,10 @@ function PreviewContent() {
                 </p>
               </div>
               <Link
-                href={`/checkout/court-fee?applicationId=${activeApp?.id || queryAppId || ""}`}
+                href="/dashboard"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0B1528] hover:bg-[#1a2942] text-white text-xs font-semibold shadow-md transition-all shrink-0 cursor-pointer"
               >
-                <span>Approve & Proceed to Legal Review</span>
+                <span>Return to Overview</span>
                 <ArrowRight className="w-4 h-4 text-[#d7b48b]" />
               </Link>
             </div>

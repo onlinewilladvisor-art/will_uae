@@ -6,14 +6,12 @@ import { getCurrentSession } from "@/lib/auth-otp";
 export async function GET(req: NextRequest) {
   try {
     const session = await getCurrentSession();
-
-    const whereClause: any = {};
-    if (session) {
-      whereClause.application = { accountId: session.accountId };
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
     const wills = await prisma.will.findMany({
-      where: whereClause,
+      where: { application: { accountId: session.accountId } },
       include: {
         application: true,
         testatorPerson: true,
@@ -48,26 +46,18 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
     const body = await req.json().catch(() => ({}));
 
-    // Find or create application
-    let app = session
-      ? await prisma.application.findFirst({
-          where: { accountId: session.accountId },
-        })
-      : null;
+    // Find or create application scoped to signed-in account
+    let app = await prisma.application.findFirst({
+      where: { accountId: session.accountId },
+    });
 
     if (!app) {
-      let targetAccountId = session?.accountId;
-      if (!targetAccountId) {
-        const createdAccount = await prisma.account.create({
-          data: {
-            email: `client-${Date.now()}@uae-court.ae`,
-            fullName: "Prospective Testator",
-          },
-        });
-        targetAccountId = createdAccount.id;
-      }
+      const targetAccountId = session.accountId;
 
       app = await prisma.application.create({
         data: {

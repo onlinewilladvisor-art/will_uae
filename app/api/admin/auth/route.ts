@@ -8,8 +8,25 @@ import {
   getAdminSession,
 } from "@/lib/auth";
 
+const ADMIN_ATTEMPTS = new Map<string, { count: number; resetAt: number }>();
+const MAX_ADMIN_ATTEMPTS = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+
 export async function POST(req: NextRequest) {
   try {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const now = Date.now();
+    const record = ADMIN_ATTEMPTS.get(ip);
+    if (record && record.resetAt > now && record.count >= MAX_ADMIN_ATTEMPTS) {
+      return NextResponse.json(
+        { success: false, error: "Too many failed login attempts. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
@@ -35,11 +52,19 @@ export async function POST(req: NextRequest) {
     const isPasswordValid = password === adminPassword;
 
     if (!isEmailValid || !isPasswordValid) {
+      const current = ADMIN_ATTEMPTS.get(ip);
+      if (!current || current.resetAt <= now) {
+        ADMIN_ATTEMPTS.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+      } else {
+        ADMIN_ATTEMPTS.set(ip, { count: current.count + 1, resetAt: current.resetAt });
+      }
       return NextResponse.json(
         { success: false, error: "Invalid admin email or password." },
         { status: 401 }
       );
     }
+
+    ADMIN_ATTEMPTS.delete(ip);
 
     // Generate admin session token
     const token = await createAdminSessionToken(cleanEmail);

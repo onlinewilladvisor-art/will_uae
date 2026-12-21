@@ -14,10 +14,14 @@ export async function GET(req: NextRequest) {
     const statusFilter = searchParams.get("status") as TicketStatus | null;
     const appId = searchParams.get("applicationId");
 
-    // Secure RBAC: verify actual admin session rather than query flag
+    // Secure RBAC: verify actual admin or customer session
     const adminSession = await getAdminSession(req);
     const isAdmin = !!adminSession;
     const session = await getCurrentSession();
+
+    if (!isAdmin && !session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
 
     const whereClause: any = {};
     if (statusFilter) {
@@ -29,15 +33,11 @@ export async function GET(req: NextRequest) {
       if (appId && !appId.startsWith("draft-")) {
         whereClause.applicationId = appId;
       }
-    } else {
+    } else if (session) {
       // Customer sees only their own tickets
-      if (session) {
-        whereClause.application = { accountId: session.accountId };
-      } else if (appId && !appId.startsWith("draft-")) {
+      whereClause.application = { accountId: session.accountId };
+      if (appId && !appId.startsWith("draft-")) {
         whereClause.applicationId = appId;
-      } else {
-        // Return empty array if not authenticated and no valid application ID
-        return NextResponse.json({ success: true, tickets: [] });
       }
     }
 

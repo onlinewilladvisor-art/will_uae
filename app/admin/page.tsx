@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
             {/* Logged in admin indicator */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-xs text-court-tan border border-white/15">
               <Shield className="w-3.5 h-3.5 text-[#A37E44]" />
-              <span className="font-mono text-[11px] truncate max-w-[150px]">{adminUser?.email || "admin@launchpit.ae"}</span>
+              <span className="font-mono text-[11px] truncate max-w-[150px]">{adminUser?.email || "Administrator"}</span>
             </div>
 
             <Link

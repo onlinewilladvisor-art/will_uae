@@ -4,7 +4,7 @@ import { verifyOtpCode, createSessionToken, setSessionCookie } from "@/lib/auth-
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, code, isDemoBypass } = await req.json();
+    const { email, code, isDemoBypass, utmData } = await req.json();
 
     if (!email) {
       return NextResponse.json(
@@ -46,6 +46,27 @@ export async function POST(req: NextRequest) {
         { success: false, error: "Invalid or expired verification code. Please try again." },
         { status: 400 }
       );
+    }
+
+    // Persist first-touch UTM lead source on Account if not already saved
+    if (
+      utmData &&
+      typeof utmData === "object" &&
+      !account.utmSource &&
+      !account.landingPage
+    ) {
+      await prisma.account.update({
+        where: { id: account.id },
+        data: {
+          utmSource: typeof utmData.utmSource === "string" ? utmData.utmSource.slice(0, 120) : null,
+          utmMedium: typeof utmData.utmMedium === "string" ? utmData.utmMedium.slice(0, 120) : null,
+          utmCampaign: typeof utmData.utmCampaign === "string" ? utmData.utmCampaign.slice(0, 120) : null,
+          utmContent: typeof utmData.utmContent === "string" ? utmData.utmContent.slice(0, 120) : null,
+          utmTerm: typeof utmData.utmTerm === "string" ? utmData.utmTerm.slice(0, 120) : null,
+          landingPage: typeof utmData.landingPage === "string" ? utmData.landingPage.slice(0, 200) : null,
+          referrerDomain: typeof utmData.referrerDomain === "string" ? utmData.referrerDomain.slice(0, 120) : null,
+        },
+      });
     }
 
     // Create session token and set cookie

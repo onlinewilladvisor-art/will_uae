@@ -36,7 +36,6 @@ export function OwaHeader({ activeTab }: OwaHeaderProps) {
   const isLanding = pathname === "/";
   const isDashboard = pathname === "/dashboard" || activeTab === "dashboard";
   const isWizard = pathname?.startsWith("/wizard") || activeTab === "wizard";
-  const isCourtFee = pathname?.startsWith("/checkout/court-fee");
   const isSupport = pathname?.startsWith("/dashboard/support") || activeTab === "support";
   const appRef = application?.id
     ? application.id.startsWith("draft-")
@@ -86,9 +85,6 @@ export function OwaHeader({ activeTab }: OwaHeaderProps) {
               <Link href="/#features" className="text-gray-600 hover:text-[#6243AD] transition-colors">
                 Legal features
               </Link>
-              <Link href="/checkout/court-fee" className="text-gray-600 hover:text-[#6243AD] transition-colors">
-                Court fee
-              </Link>
               <Link href="/dashboard/support" className="text-gray-600 hover:text-[#6243AD] transition-colors">
                 Support
               </Link>
@@ -98,7 +94,7 @@ export function OwaHeader({ activeTab }: OwaHeaderProps) {
               <Link
                 href="/dashboard"
                 className={`py-1.5 px-3 rounded-lg transition-colors ${
-                  isDashboard && !isWizard && !isSupport && !isCourtFee
+                  isDashboard && !isWizard && !isSupport
                     ? "text-[#6243AD] bg-[#F0EBF9] font-bold"
                     : "text-gray-600 hover:text-[#6243AD] hover:bg-[#F7F4FC]"
                 }`}
@@ -114,16 +110,6 @@ export function OwaHeader({ activeTab }: OwaHeaderProps) {
                 }`}
               >
                 My questionnaire
-              </Link>
-              <Link
-                href="/checkout/court-fee"
-                className={`py-1.5 px-3 rounded-lg transition-colors ${
-                  isCourtFee
-                    ? "text-[#6243AD] bg-[#F0EBF9] font-bold"
-                    : "text-gray-600 hover:text-[#6243AD] hover:bg-[#F7F4FC]"
-                }`}
-              >
-                Court fee
               </Link>
               <Link
                 href="/dashboard/support"

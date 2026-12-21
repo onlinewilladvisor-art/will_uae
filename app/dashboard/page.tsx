@@ -32,7 +32,6 @@ import { OwaFooter } from "@/components/common/OwaFooter";
 import { CustomerSubNav } from "@/components/navigation/CustomerSubNav";
 import { useAuth } from "@/context/AuthContext";
 import { AccountSettingsModal } from "@/components/account/AccountSettingsModal";
-import { trackPurchaseCompleted } from "@/lib/analytics";
 
 const CHECKLIST_SECTIONS: { id: OwaSectionId; title: string; subtitle: string }[] = [
   {
@@ -216,21 +215,6 @@ function DashboardContent() {
     activeApp?.isPaid ||
     activeApp?.payments?.some((p: any) => p.status === "COMPLETED")
   );
-
-  // Fire Purchase once when returning from Nomod hosted checkout with a confirmed payment
-  useEffect(() => {
-    if (paymentNotification !== "nomod_return" || !isOwaFeePaid) return;
-    const completedPayment =
-      (initialPayment?.status === "COMPLETED" ? initialPayment : null) ||
-      payments.find((p: any) => p.status === "COMPLETED");
-    const paymentId = completedPayment?.id || completedPayment?.transactionRef;
-    if (!paymentId) return;
-    trackPurchaseCompleted({
-      paymentId: String(paymentId),
-      packageType: activeApp?.packageType,
-      valueAed: activeApp?.packageType === "COUPLES" ? 1799 : 999,
-    });
-  }, [paymentNotification, isOwaFeePaid, initialPayment, payments, activeApp?.packageType]);
   const isCourtFeePaid = Boolean(
     courtPayment?.status === "COMPLETED" ||
     primaryWill?.courtPaymentVerified ||
@@ -424,13 +408,11 @@ function DashboardContent() {
                   )}
 
                   {(stage === "COURT_FEE_PENDING" || stage === "DRAFT_READY") && (
-                    <Link
-                      href={`/checkout/court-fee${queryParamStr}`}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#BE4743] hover:bg-[#9E3431] text-white text-xs font-bold rounded-lg shadow-sm transition-all"
-                    >
-                      <span>Pay Court Fee (AED {isCouples ? "1,900" : "950"}) & Submit</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                    <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/80 border border-[#DFD2EF] text-[#29213F] text-xs font-medium">
+                      <span>
+                        OWA will submit your Will through the ADJD court portal and notify you when to pay the court fee (AED {isCouples ? "1,900" : "950"}) directly via UAE Pass.
+                      </span>
+                    </div>
                   )}
 
                   {stage === "ACTION_REQUIRED" && (

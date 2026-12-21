@@ -7,6 +7,7 @@ import {
   PrePaymentInclusionTab,
 } from "@/types/pre-payment";
 import { trackLeadVerified } from "@/lib/analytics";
+import { getStoredUtm } from "@/lib/utm";
 
 interface Step3ReviewCheckoutProps {
   state: PrePaymentJourneyState;
@@ -93,7 +94,7 @@ export function Step3ReviewCheckout({
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: state.email, code: otpCode.trim() }),
+        body: JSON.stringify({ email: state.email, code: otpCode.trim(), utmData: getStoredUtm() }),
       });
       const data = await res.json();
       if (!data.success) {

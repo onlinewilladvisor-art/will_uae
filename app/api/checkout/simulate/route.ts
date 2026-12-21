@@ -5,6 +5,13 @@ import { getCurrentSession } from "@/lib/auth-otp";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: "Payment simulation is disabled in production." },
+      { status: 403 }
+    );
+  }
+
   try {
     const session = await getCurrentSession();
     let body: any = {};

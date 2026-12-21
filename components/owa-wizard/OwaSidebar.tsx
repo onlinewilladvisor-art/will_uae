@@ -174,14 +174,6 @@ export function OwaSidebar({ currentSection }: OwaSidebarProps) {
           <FileText className="w-4 h-4 text-[#797287]" />
           <span>View latest draft</span>
         </button>
-
-        <Link
-          href="/checkout/court-fee"
-          className="w-full flex items-center gap-3 p-[9px_11px] rounded-[7px] text-left text-[12.5px] text-[#29213f] hover:bg-[#f7f4fc] transition-colors"
-        >
-          <Shield className="w-4 h-4 text-[#797287]" />
-          <span>Court registration</span>
-        </Link>
       </div>
 
       {/* Help Box at bottom */}

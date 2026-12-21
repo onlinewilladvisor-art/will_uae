@@ -38,12 +38,6 @@ export default function AdminLoginPage() {
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail("admin@launchpit.ae");
-    setPassword("Admin@ADJD2026!");
-    setError(null);
-  };
-
   return (
     <div className="min-h-screen bg-[#FBF9F5] flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
@@ -82,7 +76,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@launchpit.ae"
+                  placeholder="admin@onlinewillsadvisor.com"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E5E0D8] text-sm text-[#0B1528] focus:outline-none focus:border-[#A37E44] focus:ring-2 focus:ring-[#A37E44]/10 transition-all"
                 />
               </div>
@@ -124,21 +118,6 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
-
-          {/* Quick Development Demo Credentials Helper */}
-          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E5E0D8] flex items-center justify-between text-xs">
-            <div>
-              <span className="font-semibold text-gray-700 block">Default Admin Account:</span>
-              <span className="font-mono text-[11px] text-gray-500">admin@launchpit.ae</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E0D8] text-[11px] font-semibold text-[#A37E44] hover:bg-[#F3EFEA] transition-colors cursor-pointer"
-            >
-              Fill Demo
-            </button>
-          </div>
         </div>
 
         {/* Back link */}

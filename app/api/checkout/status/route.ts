@@ -1,21 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getNomodCheckoutSession } from "@/lib/nomod";
+import { getCurrentSession } from "@/lib/auth-otp";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const applicationId = searchParams.get("applicationId");
-    const email = searchParams.get("email")?.trim().toLowerCase();
-
-    if (!applicationId && !email) {
+    const session = await getCurrentSession();
+    if (!session) {
       return NextResponse.json(
-        { success: false, error: "applicationId or email parameter required" },
-        { status: 400 }
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
       );
     }
+
+    const { searchParams } = new URL(req.url);
+    const applicationId = searchParams.get("applicationId");
 
     let application = null;
 
@@ -28,30 +29,23 @@ export async function GET(req: NextRequest) {
           },
         },
       });
-    }
 
-    if (!application && email) {
-      const account = await prisma.account.findUnique({
-        where: { email },
+      if (application && application.accountId !== session.accountId) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden" },
+          { status: 403 }
+        );
+      }
+    } else {
+      application = await prisma.application.findFirst({
+        where: { accountId: session.accountId },
+        orderBy: { updatedAt: "desc" },
         include: {
-          applications: {
+          payments: {
             orderBy: { createdAt: "desc" },
-            include: {
-              payments: {
-                orderBy: { createdAt: "desc" },
-              },
-            },
           },
         },
       });
-
-      if (account && account.applications.length > 0) {
-        const latest = account.applications[0];
-        const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
-        if (latest.createdAt >= thirtyMinutesAgo) {
-          application = latest;
-        }
-      }
     }
 
     if (!application) {
