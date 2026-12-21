@@ -62,6 +62,10 @@ function CustomerSupportContent() {
     topicParam && TOPIC_PRESETS[topicParam] ? TOPIC_PRESETS[topicParam].message : ""
   );
   const [targetWill, setTargetWill] = useState("Will 1");
+  const [newFileUrl, setNewFileUrl] = useState<string | null>(null);
+  const [newFileName, setNewFileName] = useState<string | null>(null);
+  const [uploadingNewFile, setUploadingNewFile] = useState(false);
+  const [newUploadError, setNewUploadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
@@ -125,6 +129,7 @@ function CustomerSupportContent() {
           initialMessage: `${newMessage.trim()}${
             application?.packageType === "COUPLES" ? `\n\n[Regarding: ${targetWill}]` : ""
           }`,
+          fileUrl: newFileUrl || undefined,
           senderName: application?.account?.fullName || "Testator",
         }),
       });
@@ -134,6 +139,9 @@ function CustomerSupportContent() {
         setShowNewTicketModal(false);
         setNewMessage("");
         setNewSubject("");
+        setNewFileUrl(null);
+        setNewFileName(null);
+        setNewUploadError(null);
         await fetchTickets(true);
         if (data.ticket?.id) {
           setSelectedTicketId(data.ticket.id);
@@ -445,6 +453,72 @@ function CustomerSupportContent() {
                   />
                 </div>
 
+                <div>
+                  <label className="font-semibold text-gray-700 block mb-1">
+                    Screenshot (optional — do not include ID numbers)
+                  </label>
+                  {newUploadError && (
+                    <div className="mb-2 text-[11px] text-[#BE4743] bg-[#FDEAEA] border border-[#F5C2C0] px-2.5 py-1.5 rounded-lg">
+                      {newUploadError}
+                    </div>
+                  )}
+                  {newFileName && newFileUrl ? (
+                    <div className="text-xs text-[#6243AD] bg-[#F0EBF9] px-3 py-1.5 rounded-lg flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 truncate">
+                        <Paperclip className="w-3.5 h-3.5" />
+                        {newFileName}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewFileName(null);
+                          setNewFileUrl(null);
+                        }}
+                        className="text-gray-400 hover:text-red-600 font-bold ml-2"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD4E7] bg-white hover:bg-[#F7F4FC] text-gray-700 text-xs font-semibold transition-all">
+                      {uploadingNewFile ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6243AD]" />
+                      ) : (
+                        <Paperclip className="w-3.5 h-3.5 text-gray-500" />
+                      )}
+                      <span>{uploadingNewFile ? "Uploading..." : "Attach screenshot (PNG/JPG/WEBP)"}</span>
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept="image/png,image/jpeg,image/webp"
+                        disabled={uploadingNewFile}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          setNewUploadError(null);
+                          setUploadingNewFile(true);
+                          try {
+                            const fd = new FormData();
+                            fd.append("file", file);
+                            const res = await fetch("/api/tickets/upload", { method: "POST", body: fd });
+                            const d = await res.json();
+                            if (!res.ok || !d.success || !d.url) {
+                              throw new Error(d.error || "Failed to upload screenshot.");
+                            }
+                            setNewFileName(file.name);
+                            setNewFileUrl(d.url);
+                          } catch (err: any) {
+                            setNewUploadError(err.message || "Failed to upload screenshot.");
+                          } finally {
+                            setUploadingNewFile(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
@@ -455,7 +529,7 @@ function CustomerSupportContent() {
                   </button>
                   <button
                     type="submit"
-                    disabled={loading || !newSubject.trim() || !newMessage.trim()}
+                    disabled={loading || uploadingNewFile || !newSubject.trim() || !newMessage.trim()}
                     className="px-5 py-2 bg-[#6243AD] hover:bg-[#443074] disabled:opacity-50 text-white rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                   >
                     {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

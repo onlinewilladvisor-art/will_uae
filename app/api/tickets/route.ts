@@ -73,7 +73,11 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getCurrentSession();
     const body = await req.json();
-    const { applicationId, subject, initialMessage, senderName } = body;
+    const { applicationId, subject, initialMessage, senderName, fileUrl } = body;
+    const safeFileUrl =
+      typeof fileUrl === "string" && fileUrl.startsWith("https://res.cloudinary.com/")
+        ? fileUrl
+        : null;
 
     if (!applicationId || !subject || !initialMessage) {
       return NextResponse.json(
@@ -114,6 +118,7 @@ export async function POST(req: NextRequest) {
             senderRole: "CUSTOMER",
             senderName: name,
             message: initialMessage,
+            fileUrl: safeFileUrl,
           },
         },
       },

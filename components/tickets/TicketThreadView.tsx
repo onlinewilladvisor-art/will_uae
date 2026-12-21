@@ -22,6 +22,9 @@ export function TicketThreadView({
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [statusUpdate, setStatusUpdate] = useState<TicketStatus | null>(null);
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
+  const [attachedFileUrl, setAttachedFileUrl] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const messagesList = ticket?.replies || ticket?.messages || [];
@@ -30,22 +33,46 @@ export function TicketThreadView({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messagesList.length, ticket?.id]);
 
+  const handleImageUpload = async (file: File) => {
+    setUploadError(null);
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/tickets/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.url) {
+        throw new Error(data.error || "Failed to upload screenshot.");
+      }
+      setAttachedFileName(file.name);
+      setAttachedFileUrl(data.url);
+    } catch (err: any) {
+      setUploadError(err.message || "Failed to upload screenshot.");
+      setAttachedFileName(null);
+      setAttachedFileUrl(null);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim() || !ticket?.id) return;
+    if ((!message.trim() && !attachedFileUrl) || !ticket?.id || uploadingImage) return;
 
     setLoading(true);
     onSendingChange?.(true, userRole === "CUSTOMER" ? "Delivering reply to legal team..." : "Delivering client message...");
     try {
-      const fullMessage = attachedFileName
-        ? `${message.trim()}\n\n[Attachment: ${attachedFileName}]`
-        : message.trim();
+      const finalMessage = message.trim() || "Attached a screenshot.";
 
       const res = await fetch(`/api/tickets/${ticket.id}/replies`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: fullMessage,
+          message: finalMessage,
+          fileUrl: attachedFileUrl || undefined,
           senderRole: userRole,
           updateStatus: statusUpdate || undefined,
         }),
@@ -55,6 +82,8 @@ export function TicketThreadView({
       if (data.success) {
         setMessage("");
         setAttachedFileName(null);
+        setAttachedFileUrl(null);
+        setUploadError(null);
         setStatusUpdate(null);
         onReplyAdded();
       } else {
@@ -195,13 +224,28 @@ export function TicketThreadView({
                 </span>
 
                 <div
-                  className={`p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                  className={`p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap space-y-2 ${
                     isMe
                       ? "bg-[#F0EBF9] text-[#29213F] rounded-br-xs border border-[#DFD2EF]"
                       : "bg-[#0B1528] text-white rounded-bl-xs shadow-2xs"
                   }`}
                 >
-                  {msg.message}
+                  <div>{msg.message}</div>
+                  {msg.fileUrl && (
+                    <a
+                      href={msg.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-lg overflow-hidden border border-black/10 max-w-xs"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={msg.fileUrl}
+                        alt="Ticket attachment"
+                        className="max-h-56 w-auto object-contain bg-white"
+                      />
+                    </a>
+                  )}
                 </div>
               </div>
             );
@@ -219,15 +263,24 @@ export function TicketThreadView({
         onSubmit={handleSendReply}
         className="p-4 border-t border-[#E4DFEE] bg-[#FAF9F6] space-y-3"
       >
-        {attachedFileName && (
+        {uploadError && (
+          <div className="text-xs text-[#BE4743] bg-[#FDEAEA] border border-[#F5C2C0] px-3 py-1.5 rounded-lg">
+            {uploadError}
+          </div>
+        )}
+
+        {attachedFileName && attachedFileUrl && (
           <div className="text-xs text-[#6243AD] bg-[#F0EBF9] px-3 py-1.5 rounded-lg flex items-center justify-between">
             <span className="flex items-center gap-1.5 truncate">
               <Paperclip className="w-3.5 h-3.5" />
-              Attached: {attachedFileName}
+              Screenshot attached: {attachedFileName}
             </span>
             <button
               type="button"
-              onClick={() => setAttachedFileName(null)}
+              onClick={() => {
+                setAttachedFileName(null);
+                setAttachedFileUrl(null);
+              }}
               className="text-gray-400 hover:text-red-600 font-bold ml-2"
             >
               ×
@@ -239,29 +292,34 @@ export function TicketThreadView({
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Write your reply or question to our legal team..."
+          placeholder="Write your reply or question to our legal team (avoid sharing ID numbers in screenshots)..."
           className="w-full text-xs sm:text-sm p-3 rounded-xl border border-[#DCD4E7] bg-white focus:outline-none focus:ring-2 focus:ring-[#6243AD] focus:border-transparent text-[#29213F] placeholder-gray-400 resize-none"
         />
 
         <div className="flex items-center justify-between">
           <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD4E7] bg-white hover:bg-[#F7F4FC] text-gray-700 text-xs font-semibold transition-all">
-            <Paperclip className="w-3.5 h-3.5 text-gray-500" />
-            <span>Attach file</span>
+            {uploadingImage ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6243AD]" />
+            ) : (
+              <Paperclip className="w-3.5 h-3.5 text-gray-500" />
+            )}
+            <span>{uploadingImage ? "Uploading..." : "Attach screenshot"}</span>
             <input
               type="file"
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={uploadingImage}
               onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  setAttachedFileName(e.target.files[0].name);
-                }
+                const file = e.target.files?.[0];
+                if (file) handleImageUpload(file);
+                e.target.value = "";
               }}
             />
           </label>
 
           <button
             type="submit"
-            disabled={loading || !message.trim()}
+            disabled={loading || uploadingImage || (!message.trim() && !attachedFileUrl)}
             className="px-5 py-2 bg-[#6243AD] hover:bg-[#443074] disabled:opacity-50 text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
           >
             {loading ? (
