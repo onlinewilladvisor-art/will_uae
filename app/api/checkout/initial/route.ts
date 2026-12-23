@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createSessionToken, setSessionCookie } from "@/lib/auth-otp";
+import { createSessionToken, getCurrentSession, setSessionCookie } from "@/lib/auth-otp";
 import { createNomodCheckoutSession } from "@/lib/nomod";
 
 export async function POST(req: NextRequest) {
@@ -24,6 +24,15 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+
+    // Require an authenticated OTP session matching the checkout email
+    const session = await getCurrentSession();
+    if (!session || session.email.trim().toLowerCase() !== cleanEmail) {
+      return NextResponse.json(
+        { success: false, error: "Please verify your email address with the 6-digit code before checkout." },
+        { status: 401 }
+      );
+    }
     const isCouples = packageType === "COUPLES";
     const serviceFeeAed = isCouples ? 1799.0 : 999.0;
 

@@ -5,7 +5,7 @@ import { sendOTPEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email } = await req.json();
+    const { email, requireExisting = false } = await req.json();
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
@@ -16,12 +16,22 @@ export async function POST(req: NextRequest) {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // Find or create account
+    // Find or create account (only allow auto-creation from /start onboarding, not /auth/signin)
     let account = await prisma.account.findUnique({
       where: { email: cleanEmail },
     });
 
     if (!account) {
+      if (requireExisting) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "No account found for this email. Please start your Will application at /start.",
+          },
+          { status: 404 }
+        );
+      }
+
       account = await prisma.account.create({
         data: {
           email: cleanEmail,

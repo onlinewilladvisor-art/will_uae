@@ -30,7 +30,7 @@ export function OtpVerificationCard() {
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, requireExisting: true }),
       });
 
       const data = await res.json();

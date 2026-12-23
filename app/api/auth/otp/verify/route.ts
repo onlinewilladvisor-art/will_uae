@@ -5,11 +5,11 @@ import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, code, isDemoBypass, utmData, packageType, applicationId } = await req.json();
+    const { email, code, utmData, packageType, applicationId } = await req.json();
 
-    if (!email) {
+    if (!email || !code) {
       return NextResponse.json(
-        { success: false, error: "Email is required." },
+        { success: false, error: "Email and verification code are required." },
         { status: 400 }
       );
     }
@@ -34,13 +34,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check code (or demo bypass)
-    let isCodeValid = false;
-    if (isDemoBypass && (code === "000000" || code === "999999")) {
-      isCodeValid = true;
-    } else if (code) {
-      isCodeValid = await verifyOtpCode(account.id, code.trim());
-    }
+    const isCodeValid = await verifyOtpCode(account.id, String(code).trim());
 
     if (!isCodeValid) {
       return NextResponse.json(
