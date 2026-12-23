@@ -129,8 +129,15 @@ export async function createNomodCheckoutSession(
   }
 
   if (!res.ok) {
-    const errMsg = json?.message || json?.error || json?.errors?.[0]?.message || `HTTP ${res.status}`;
-    throw new Error(`Nomod Checkout API error: ${errMsg}`);
+    const rawErr = json?.message || json?.error || json?.errors?.[0]?.message;
+    const errMsg =
+      typeof rawErr === "string"
+        ? rawErr
+        : rawErr
+          ? JSON.stringify(rawErr)
+          : `HTTP ${res.status}`;
+    console.error("[Nomod Checkout API Error]", res.status, text);
+    throw new Error(`Nomod Checkout API error (${res.status}): ${errMsg}`);
   }
 
   const data = json?.data || json;
