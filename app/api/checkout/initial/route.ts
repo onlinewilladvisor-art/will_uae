@@ -60,13 +60,16 @@ export async function POST(req: NextRequest) {
         },
       });
     } else {
+      const updatedPhone = phoneNumber?.trim() || account.phoneNumber;
       await prisma.account.update({
         where: { id: account.id },
         data: {
           fullName: fullName.trim(),
-          phoneNumber: phoneNumber || account.phoneNumber,
+          phoneNumber: updatedPhone,
         },
       });
+      account.fullName = fullName.trim();
+      account.phoneNumber = updatedPhone;
     }
 
     // One account = one Will: if an active/paid application already exists, return it instead of creating a duplicate
