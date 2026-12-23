@@ -94,7 +94,13 @@ export function Step3ReviewCheckout({
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: state.email, code: otpCode.trim(), utmData: getStoredUtm() }),
+        body: JSON.stringify({
+          email: state.email,
+          code: otpCode.trim(),
+          utmData: getStoredUtm(),
+          packageType: state.packageType,
+          applicationId: state.applicationId,
+        }),
       });
       const data = await res.json();
       if (!data.success) {

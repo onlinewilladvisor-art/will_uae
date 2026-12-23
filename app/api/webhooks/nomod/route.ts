@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyNomodSignature, verifySvixWebhookSignature } from "@/lib/nomod";
 import { sendPaymentReceiptEmail, sendOnboardingWelcomeEmail } from "@/lib/email";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 export const dynamic = "force-dynamic";
 
@@ -231,6 +232,17 @@ export async function POST(req: NextRequest) {
       sendOnboardingWelcomeEmail(clientEmail, clientName)
         .catch((err) => console.error("[Nomod Webhook]: Error dispatching welcome email:", err));
     }
+
+    // 5. Server-side Meta CAPI Purchase (service fee only, deduplicated by txId)
+    await sendMetaCapiEvent({
+      eventName: "Purchase",
+      eventId: String(txId),
+      eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
+      packageType: targetApplication.packageType,
+      valueAed: targetApplication.packageType === "COUPLES" ? 1799 : 999,
+      email: clientEmail || null,
+      phone: targetApplication.account?.phoneNumber || null,
+    });
 
     return NextResponse.json({
       success: true,

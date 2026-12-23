@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyOtpCode, createSessionToken, setSessionCookie } from "@/lib/auth-otp";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, code, isDemoBypass, utmData } = await req.json();
+    const { email, code, isDemoBypass, utmData, packageType, applicationId } = await req.json();
 
     if (!email) {
       return NextResponse.json(
@@ -81,6 +82,20 @@ export async function POST(req: NextRequest) {
     const paidApp = account.applications?.find((app) =>
       app.payments.some((p) => p.status === "COMPLETED")
     );
+
+    if (!paidApp) {
+      const leadEntityId = applicationId || account.id;
+      await sendMetaCapiEvent({
+        eventName: "Lead",
+        eventId: `${leadEntityId}-lead`,
+        eventSourceUrl:
+          req.headers.get("referer") || "https://app.onlinewillsadvisor.com/start?step=3",
+        packageType,
+        email: account.email,
+        phone: account.phoneNumber,
+        req,
+      });
+    }
 
     return NextResponse.json({
       success: true,

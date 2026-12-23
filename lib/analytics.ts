@@ -68,11 +68,11 @@ export function trackInitiateCheckout(params: {
   applicationId: string;
   packageType: PlanPackageType;
   attemptId: string;
-}): void {
-  if (typeof window === "undefined") return;
+}): string {
+  const eventID = `${params.applicationId}-checkout-${params.attemptId}`;
+  if (typeof window === "undefined") return eventID;
   const contentId = getPlanContentId(params.packageType);
   const value = getPlanValueAed(params.packageType);
-  const eventID = `${params.applicationId}-checkout-${params.attemptId}`;
 
   if (typeof window.fbq === "function") {
     window.fbq(
@@ -87,6 +87,7 @@ export function trackInitiateCheckout(params: {
       { eventID }
     );
   }
+  return eventID;
 }
 
 /**

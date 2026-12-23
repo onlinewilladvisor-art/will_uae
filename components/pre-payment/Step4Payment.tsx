@@ -54,14 +54,25 @@ export function Step4Payment({
   const checkoutAttemptRef = useRef<string>(`${Date.now()}`);
 
   // Fire InitiateCheckout once when Step 4 Payment screen is shown (StrictMode-guarded)
+  // Sends identical eventID to browser pixel and server-side CAPI for deduplication.
   useEffect(() => {
     if (checkoutTrackedRef.current) return;
     checkoutTrackedRef.current = true;
-    trackInitiateCheckout({
+    const eventId = trackInitiateCheckout({
       applicationId: state.applicationId || "pre-checkout",
       packageType: state.packageType,
       attemptId: checkoutAttemptRef.current,
     });
+    fetch("/api/analytics/capi", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName: "InitiateCheckout",
+        eventId,
+        packageType: state.packageType,
+        eventSourceUrl: window.location.href,
+      }),
+    }).catch(() => {});
   }, [state.applicationId, state.packageType]);
 
   // Keep activeAppId in sync if state.applicationId updates

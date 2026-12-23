@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getNomodCheckoutSession } from "@/lib/nomod";
 import { getCurrentSession } from "@/lib/auth-otp";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
       application = await prisma.application.findUnique({
         where: { id: applicationId },
         include: {
+          account: true,
           payments: {
             orderBy: { createdAt: "desc" },
           },
@@ -41,6 +43,7 @@ export async function GET(req: NextRequest) {
         where: { accountId: session.accountId },
         orderBy: { updatedAt: "desc" },
         include: {
+          account: true,
           payments: {
             orderBy: { createdAt: "desc" },
           },
@@ -92,6 +95,17 @@ export async function GET(req: NextRequest) {
             },
           });
           isPaid = true;
+
+          await sendMetaCapiEvent({
+            eventName: "Purchase",
+            eventId: initialPayment.transactionRef,
+            eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
+            packageType: application.packageType,
+            valueAed: application.packageType === "COUPLES" ? 1799 : 999,
+            email: application.account?.email || session.email,
+            phone: application.account?.phoneNumber || null,
+            req,
+          });
         }
       } catch (verifyErr) {
         console.warn("[Nomod Status Verify Warning]:", verifyErr);
