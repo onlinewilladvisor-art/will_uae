@@ -233,16 +233,19 @@ export async function POST(req: NextRequest) {
         .catch((err) => console.error("[Nomod Webhook]: Error dispatching welcome email:", err));
     }
 
-    // 5. Server-side Meta CAPI Purchase (service fee only, deduplicated by txId)
-    await sendMetaCapiEvent({
-      eventName: "Purchase",
-      eventId: String(txId),
-      eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
-      packageType: targetApplication.packageType,
-      valueAed: targetApplication.packageType === "COUPLES" ? 1799 : 999,
-      email: clientEmail || null,
-      phone: targetApplication.account?.phoneNumber || null,
-    });
+    // 5. Server-side Meta CAPI Purchase (service fee only, deduplicated by txId; skip 0/1 AED test coupons)
+    const paidAmountAed = Number(existingPayment?.amountAed ?? amount);
+    if (paidAmountAed > 1) {
+      await sendMetaCapiEvent({
+        eventName: "Purchase",
+        eventId: String(txId),
+        eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
+        packageType: targetApplication.packageType,
+        valueAed: targetApplication.packageType === "COUPLES" ? 1799 : 999,
+        email: clientEmail || null,
+        phone: targetApplication.account?.phoneNumber || null,
+      });
+    }
 
     return NextResponse.json({
       success: true,

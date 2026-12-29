@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, getCurrentSession, setSessionCookie } from "@/lib/auth-otp";
 import { createNomodCheckoutSession } from "@/lib/nomod";
+import {
+  resolveCoupon,
+  checkCouponRateLimit,
+  recordCouponFailure,
+  clearCouponFailures,
+} from "@/lib/coupons";
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,7 +19,8 @@ export async function POST(req: NextRequest) {
       packageType = "INDIVIDUAL",
       qualifications = {},
       createCheckoutSession = false,
-      is1AedTestMode = false,
+      couponCode,
+      validateCouponOnly = false,
     } = body;
 
     if (!fullName || !email) {
@@ -35,6 +42,48 @@ export async function POST(req: NextRequest) {
     }
     const isCouples = packageType === "COUPLES";
     const serviceFeeAed = isCouples ? 1799.0 : 999.0;
+
+    // Server-side coupon validation & rate limiting (zero-trust pricing)
+    const cleanCoupon = typeof couponCode === "string" ? couponCode.trim() : "";
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rateKey = `${session.accountId}:${ip}`;
+
+    let appliedCoupon: ReturnType<typeof resolveCoupon> = { valid: false };
+    let finalAmountAed = serviceFeeAed;
+
+    if (cleanCoupon || validateCouponOnly) {
+      if (checkCouponRateLimit(rateKey)) {
+        return NextResponse.json(
+          { success: false, error: "Too many invalid promo attempts. Please try again later." },
+          { status: 429 }
+        );
+      }
+
+      appliedCoupon = resolveCoupon(cleanCoupon, cleanEmail);
+      if (!appliedCoupon.valid || appliedCoupon.fixedAmountAed === undefined) {
+        recordCouponFailure(rateKey);
+        return NextResponse.json(
+          { success: false, error: "Invalid or expired promo code." },
+          { status: 400 }
+        );
+      }
+
+      clearCouponFailures(rateKey);
+      finalAmountAed = appliedCoupon.fixedAmountAed;
+
+      if (validateCouponOnly) {
+        return NextResponse.json({
+          success: true,
+          valid: true,
+          amountAed: finalAmountAed,
+          label: appliedCoupon.label,
+          isFree: finalAmountAed === 0,
+        });
+      }
+    }
 
     // 1. Create or update Account
     let account = await prisma.account.findUnique({
@@ -264,14 +313,40 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // 8. Optionally create live Nomod Hosted Checkout session if requested & API key is present
+    // 8. Handle 0 AED coupon completion OR create live Nomod Hosted Checkout session
     let checkoutUrl: string | null = null;
     let checkoutId: string | null = null;
+    let completedViaCoupon = false;
 
-    if (createCheckoutSession && process.env.NOMOD_API_KEY) {
-      const chargeAmount = is1AedTestMode ? 1.0 : serviceFeeAed;
+    if (createCheckoutSession && appliedCoupon.valid && finalAmountAed === 0 && payment?.id) {
+      const couponTxRef = `COUPON-0AED-${application.id}-${Date.now().toString(36).toUpperCase()}`;
+      payment = await prisma.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: "COMPLETED",
+          amountAed: 0,
+          transactionRef: couponTxRef,
+        },
+      });
+
+      await prisma.auditEvent.create({
+        data: {
+          applicationId: application.id,
+          actor: account.fullName,
+          action: "COUPON_APPLIED",
+          details: {
+            codeType: appliedCoupon.codeType,
+            finalAmountAed: 0,
+            transactionRef: couponTxRef,
+          },
+        },
+      });
+
+      completedViaCoupon = true;
+    } else if (createCheckoutSession && process.env.NOMOD_API_KEY) {
+      const chargeAmount = finalAmountAed;
       const reqOrigin = req.nextUrl?.origin;
-      const session = await createNomodCheckoutSession({
+      const nomodSession = await createNomodCheckoutSession({
         applicationId: application.id,
         packageType: isCouples ? "COUPLES" : "INDIVIDUAL",
         amountAed: chargeAmount,
@@ -281,11 +356,11 @@ export async function POST(req: NextRequest) {
         appBaseUrl: reqOrigin,
       });
 
-      checkoutUrl = session.checkoutUrl;
-      checkoutId = session.checkoutId || null;
+      checkoutUrl = nomodSession.checkoutUrl;
+      checkoutId = nomodSession.checkoutId || null;
 
       if (checkoutId && payment?.id) {
-        await prisma.payment.update({
+        payment = await prisma.payment.update({
           where: { id: payment.id },
           data: {
             transactionRef: checkoutId,
@@ -305,12 +380,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      paid: completedViaCoupon,
+      alreadyPaid: completedViaCoupon,
       applicationId: application.id,
       willId: will1.id,
       will2Id: will2?.id || null,
       paymentId: payment.id,
       paymentStatus: payment.status,
-      amountAed: serviceFeeAed,
+      amountAed: finalAmountAed,
       checkoutUrl,
       checkoutId,
       user: {

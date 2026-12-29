@@ -96,16 +96,18 @@ export async function GET(req: NextRequest) {
           });
           isPaid = true;
 
-          await sendMetaCapiEvent({
-            eventName: "Purchase",
-            eventId: initialPayment.transactionRef,
-            eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
-            packageType: application.packageType,
-            valueAed: application.packageType === "COUPLES" ? 1799 : 999,
-            email: application.account?.email || session.email,
-            phone: application.account?.phoneNumber || null,
-            req,
-          });
+          if (Number(initialPayment.amountAed) > 1) {
+            await sendMetaCapiEvent({
+              eventName: "Purchase",
+              eventId: initialPayment.transactionRef,
+              eventSourceUrl: "https://app.onlinewillsadvisor.com/checkout/confirmed",
+              packageType: application.packageType,
+              valueAed: application.packageType === "COUPLES" ? 1799 : 999,
+              email: application.account?.email || session.email,
+              phone: application.account?.phoneNumber || null,
+              req,
+            });
+          }
         }
       } catch (verifyErr) {
         console.warn("[Nomod Status Verify Warning]:", verifyErr);

@@ -245,7 +245,11 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
     }
   };
 
-  const handlePay = async (options?: { createCheckoutSession?: boolean; is1AedTestMode?: boolean }) => {
+  const handlePay = async (options?: {
+    createCheckoutSession?: boolean;
+    couponCode?: string;
+    validateCouponOnly?: boolean;
+  }) => {
     if (!state.fullName.trim() || !state.email.trim()) {
       setPayError("Full name and email address are required to finalize checkout.");
       return;
@@ -265,7 +269,8 @@ export function PrePaymentFlow({ onSuccess }: PrePaymentFlowProps) {
           phoneNumber: state.phoneNumber.trim(),
           packageType: state.packageType,
           createCheckoutSession: Boolean(options?.createCheckoutSession),
-          is1AedTestMode: Boolean(options?.is1AedTestMode),
+          validateCouponOnly: Boolean(options?.validateCouponOnly),
+          ...(options?.couponCode ? { couponCode: options.couponCode.trim() } : {}),
           qualifications: {
             testatorAge21: state.primaryApplicant.age21 ?? true,
             nonUaeNational: state.primaryApplicant.nonUae ?? true,

@@ -35,23 +35,23 @@ function CheckoutConfirmedContent() {
         }
 
         const isPaid = Boolean(data.paid);
-        setPaid(isPaid);
-        setPackageType(data.packageType || "INDIVIDUAL");
-        setAmountAed(
-          typeof data.amountAed === "number" && data.amountAed > 0
+        const resolvedAmount =
+          typeof data.amountAed === "number"
             ? data.amountAed
             : data.packageType === "COUPLES"
             ? 1799
-            : 999
-        );
+            : 999;
+        setPaid(isPaid);
+        setPackageType(data.packageType || "INDIVIDUAL");
+        setAmountAed(resolvedAmount);
 
-        if (isPaid) {
+        if (isPaid && resolvedAmount > 1) {
           const paymentId = String(data.transactionRef || data.applicationId || appId);
           if (paymentId) {
             trackPurchaseCompleted({
               paymentId,
               packageType: data.packageType,
-              valueAed: data.packageType === "COUPLES" ? 1799 : 999,
+              valueAed: resolvedAmount,
             });
           }
         }

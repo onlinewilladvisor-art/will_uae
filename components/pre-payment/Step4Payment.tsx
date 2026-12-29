@@ -11,7 +11,11 @@ interface Step4PaymentProps {
   onOpenHelp: () => void;
   onEditPackage: () => void;
   onEditContact: () => void;
-  onPay: (options?: { createCheckoutSession?: boolean; is1AedTestMode?: boolean }) => Promise<any>;
+  onPay: (options?: {
+    createCheckoutSession?: boolean;
+    couponCode?: string;
+    validateCouponOnly?: boolean;
+  }) => Promise<any>;
   onPaymentConfirmed?: (data: any) => void;
   loading: boolean;
   error: string | null;
@@ -40,9 +44,18 @@ export function Step4Payment({
   const packageTitle = isCouples ? "Wills for Couples" : "Individual Will";
   const standardNomodUrl = isCouples ? NOMOD_LINKS.COUPLES : NOMOD_LINKS.INDIVIDUAL;
 
-  const [is1AedTestMode, setIs1AedTestMode] = useState<boolean>(false); // Production default: real package pricing
-  const payableAmount = is1AedTestMode ? 1 : serviceFee;
-  const nomodUrl = is1AedTestMode ? NOMOD_LINKS.TEST_1_AED : standardNomodUrl;
+  const [showPromoInput, setShowPromoInput] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    amountAed: number;
+    label: string;
+  } | null>(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+
+  const payableAmount = appliedPromo ? appliedPromo.amountAed : serviceFee;
+  const nomodUrl = standardNomodUrl;
 
   const [activeAppId, setActiveAppId] = useState<string | null>(state.applicationId || null);
   const [hasOpenedNomod, setHasOpenedNomod] = useState(false);
@@ -124,12 +137,61 @@ export function Step4Payment({
     };
   }, [hasOpenedNomod, activeAppId, onPaymentConfirmed]);
 
-  const handleNomodHandoff = async () => {
-    setPollStatusText("Redirecting to Nomod secure checkout...");
+  const handleApplyPromo = async () => {
+    const trimmed = promoInput.trim();
+    if (!trimmed) {
+      setPromoError("Please enter a promo code.");
+      return;
+    }
+    setPromoError(null);
+    setPromoLoading(true);
     try {
-      const initRes = await onPay({ createCheckoutSession: true, is1AedTestMode });
+      const res = await fetch("/api/checkout/initial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: state.fullName.trim(),
+          email: state.email.trim().toLowerCase(),
+          packageType: state.packageType,
+          couponCode: trimmed,
+          validateCouponOnly: true,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success || !data.valid) {
+        setAppliedPromo(null);
+        setPromoError(data.error || "Invalid or expired promo code.");
+        return;
+      }
+      setAppliedPromo({
+        code: trimmed,
+        amountAed: Number(data.amountAed),
+        label: data.label || "Promo applied",
+      });
+    } catch {
+      setPromoError("Could not validate promo code. Please try again.");
+    } finally {
+      setPromoLoading(false);
+    }
+  };
+
+  const handleNomodHandoff = async () => {
+    setPollStatusText(
+      payableAmount === 0
+        ? "Confirming complimentary access..."
+        : "Redirecting to Nomod secure checkout..."
+    );
+    try {
+      const initRes = await onPay({
+        createCheckoutSession: true,
+        ...(appliedPromo ? { couponCode: appliedPromo.code } : {}),
+      });
       if (initRes?.applicationId) {
         setActiveAppId(initRes.applicationId);
+      }
+      if (initRes?.paid && initRes?.applicationId) {
+        window.location.href = `/checkout/confirmed?appId=${encodeURIComponent(initRes.applicationId)}&payment=coupon`;
+        return;
       }
       if (initRes?.alreadyPaid && initRes?.applicationId) {
         window.location.href = `/dashboard?appId=${encodeURIComponent(initRes.applicationId)}`;
@@ -357,27 +419,60 @@ export function Step4Payment({
               <span>Your answers are saved. You can try again below.</span>
             </div>
           )}
-          {/* 1 AED Testing Mode Toggle (Development only) */}
-          {process.env.NODE_ENV !== "production" && (
-          <div className="flex items-center justify-between p-2.5 mb-3 rounded-lg bg-[#F8F5FC] border border-[#E2D7ED] text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="font-semibold text-[#4A2D7A]">Testing Mode (1 AED)</span>
-            </div>
-            <label className="flex items-center gap-1.5 cursor-pointer text-[#6243AD] font-medium hover:text-[#392750]">
-              <input
-                type="checkbox"
-                checked={is1AedTestMode}
-                onChange={(e) => setIs1AedTestMode(e.target.checked)}
-                className="w-3.5 h-3.5 accent-[#6243AD] cursor-pointer"
-              />
-              <span>Use 1 AED Test Link</span>
-            </label>
+          {/* Promo Code */}
+          <div className="mb-3">
+            {!showPromoInput && !appliedPromo ? (
+              <button
+                type="button"
+                onClick={() => setShowPromoInput(true)}
+                className="text-xs font-medium text-[#6243AD] hover:underline"
+              >
+                Have a promo code?
+              </button>
+            ) : (
+              <div className="p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4DFEE] space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder="Enter promo code"
+                    disabled={Boolean(appliedPromo) || promoLoading}
+                    className="flex-1 px-2.5 py-1.5 text-xs rounded-md border border-[#E4DFEE] bg-white text-[#29213F] focus:outline-none focus:border-[#6243AD]"
+                  />
+                  {appliedPromo ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput("");
+                        setPromoError(null);
+                      }}
+                      className="px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleApplyPromo}
+                      disabled={promoLoading}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#6243AD] text-white hover:bg-[#443074] disabled:opacity-50"
+                    >
+                      {promoLoading ? "..." : "Apply"}
+                    </button>
+                  )}
+                </div>
+                {promoError && <p className="text-[11px] text-red-600">{promoError}</p>}
+                {appliedPromo && (
+                  <p className="text-[11px] text-emerald-700 font-medium">{appliedPromo.label}</p>
+                )}
+              </div>
+            )}
           </div>
-          )}
 
           <div className="saas-total">
-            <span>Payable now {is1AedTestMode && <span className="text-xs font-normal text-emerald-700">(Test Mode)</span>}</span>
+            <span>Payable now</span>
             <strong>AED {payableAmount.toLocaleString("en-US")}</strong>
           </div>
 
@@ -394,7 +489,11 @@ export function Step4Payment({
               </>
             ) : (
               <>
-                <span>Pay AED {payableAmount.toLocaleString("en-US")}{is1AedTestMode ? " (Live Test)" : ""}</span>
+                <span>
+                  {payableAmount === 0
+                    ? "Complete Free Access (AED 0)"
+                    : `Pay AED ${payableAmount.toLocaleString("en-US")}`}
+                </span>
                 <ArrowRight className="icon inline w-4 h-4 ml-1" aria-hidden="true" />
               </>
             )}
@@ -501,7 +600,7 @@ export function Step4Payment({
       {/* Mobile Sticky Pay Bar */}
       <div className="saas-mobile-pay">
         <span>
-          <small>OWA service fee{is1AedTestMode ? " (Test 1 AED)" : ""}</small>
+          <small>OWA service fee{appliedPromo ? " (Promo applied)" : ""}</small>
           <strong>AED {payableAmount.toLocaleString("en-US")}</strong>
         </span>
         <button
@@ -510,7 +609,13 @@ export function Step4Payment({
           onClick={handleNomodHandoff}
           disabled={loading || simulating}
         >
-          <span>{loading ? "Preparing..." : `Pay AED ${payableAmount.toLocaleString("en-US")} on Nomod`}</span>
+          <span>
+            {loading
+              ? "Preparing..."
+              : payableAmount === 0
+              ? "Complete Free Access (AED 0)"
+              : `Pay AED ${payableAmount.toLocaleString("en-US")}`}
+          </span>
           <ArrowRight className="icon inline w-4 h-4 ml-1" aria-hidden="true" />
         </button>
       </div>
