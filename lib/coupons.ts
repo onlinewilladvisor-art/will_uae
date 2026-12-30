@@ -27,14 +27,24 @@ function timingSafeEqualNormalized(input: string, secret: string | undefined): b
   return crypto.timingSafeEqual(sha256Buffer(cleanInput), sha256Buffer(cleanSecret));
 }
 
+function normalizeAllowlistEmail(email: string): string {
+  const clean = email.trim().toLowerCase();
+  const [local, domain] = clean.split("@");
+  if (!local || !domain) return clean;
+  // Normalize +tag aliases (e.g. name+capi2@gmail.com -> name@gmail.com)
+  return `${local.split("+")[0]}@${domain}`;
+}
+
 function isEmailAllowedForInternalCoupon(email: string): boolean {
   const allowlistRaw = (process.env.INTERNAL_TEST_EMAILS || "").trim();
   if (!allowlistRaw) return true;
+  const cleanEmail = email.trim().toLowerCase();
+  const baseEmail = normalizeAllowlistEmail(cleanEmail);
   const allowed = allowlistRaw
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return allowed.includes(email.trim().toLowerCase());
+  return allowed.some((entry) => entry === cleanEmail || normalizeAllowlistEmail(entry) === baseEmail);
 }
 
 export function checkCouponRateLimit(key: string): boolean {
