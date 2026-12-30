@@ -815,6 +815,20 @@ button.pre-package{display:block;appearance:none;width:100%;text-align:left;font
 .saas-method strong{display:block;font-size:13px;font-weight:600;color:#35223f}
 .saas-method div>span{display:block;font-size:10px;color:#6e5e78;margin-top:3px;line-height:1.5}
 .saas-demo-info{font-size:11px;color:#74657e;line-height:1.6;margin:9px 0 16px}
+.saas-promo-wrap{margin:0 0 16px}
+.saas-promo-toggle{font-size:12px;font-weight:600;color:#674d78;background:none;border:0;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.saas-promo-toggle:hover{color:#35223f}
+.saas-promo-box{padding:12px 14px;border:1px solid #e2dce8;background:#faf8fc;border-radius:6px}
+.saas-promo-row{display:flex;align-items:center;gap:8px}
+.saas-promo-input{flex:1;min-width:0;padding:8px 11px;border:1px solid #d7cbdc;border-radius:6px;background:#fff;color:#35223f;font-size:13px;line-height:1.4}
+.saas-promo-input::placeholder{color:#8a7b94}
+.saas-promo-input:disabled{background:#f3eff7;color:#6e5e78}
+.saas-promo-apply{padding:8px 15px;border-radius:6px;border:1px solid #503266;background:#503266;color:#fff!important;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
+.saas-promo-apply:hover:not(:disabled){background:#3b224d;border-color:#3b224d}
+.saas-promo-remove{padding:6px 8px;border:0;background:none;color:#674d78!important;font-size:12px;font-weight:600;white-space:nowrap}
+.saas-promo-remove:hover{color:#35223f!important;text-decoration:underline}
+.saas-promo-error{margin:7px 0 0;font-size:11px;color:#b73734;font-weight:500}
+.saas-promo-applied{margin:7px 0 0;font-size:11px;color:#366d58;font-weight:600}
 .saas-total{display:flex;justify-content:space-between;align-items:baseline;gap:15px;padding:16px 0;border-top:1px solid #e5deeb;font-size:13px;color:#4b3a57}
 .saas-total strong{font-size:18px;color:#302039;white-space:nowrap;font-variant-numeric:tabular-nums}
 .saas-terms{display:flex;align-items:start;gap:9px;font-size:12px;color:#65536f;line-height:1.5;margin:3px 0 0}

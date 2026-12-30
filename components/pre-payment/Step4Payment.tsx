@@ -420,25 +420,25 @@ export function Step4Payment({
             </div>
           )}
           {/* Promo Code */}
-          <div className="mb-3">
+          <div className="saas-promo-wrap">
             {!showPromoInput && !appliedPromo ? (
               <button
                 type="button"
                 onClick={() => setShowPromoInput(true)}
-                className="text-xs font-medium text-[#6243AD] hover:underline"
+                className="saas-promo-toggle"
               >
                 Have a promo code?
               </button>
             ) : (
-              <div className="p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4DFEE] space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="saas-promo-box">
+                <div className="saas-promo-row">
                   <input
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
                     placeholder="Enter promo code"
                     disabled={Boolean(appliedPromo) || promoLoading}
-                    className="flex-1 px-2.5 py-1.5 text-xs rounded-md border border-[#E4DFEE] bg-white text-[#29213F] focus:outline-none focus:border-[#6243AD]"
+                    className="saas-promo-input"
                   />
                   {appliedPromo ? (
                     <button
@@ -448,7 +448,7 @@ export function Step4Payment({
                         setPromoInput("");
                         setPromoError(null);
                       }}
-                      className="px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900"
+                      className="saas-promo-remove"
                     >
                       Remove
                     </button>
@@ -457,15 +457,15 @@ export function Step4Payment({
                       type="button"
                       onClick={handleApplyPromo}
                       disabled={promoLoading}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#6243AD] text-white hover:bg-[#443074] disabled:opacity-50"
+                      className="saas-promo-apply"
                     >
                       {promoLoading ? "..." : "Apply"}
                     </button>
                   )}
                 </div>
-                {promoError && <p className="text-[11px] text-red-600">{promoError}</p>}
+                {promoError && <p className="saas-promo-error">{promoError}</p>}
                 {appliedPromo && (
-                  <p className="text-[11px] text-emerald-700 font-medium">{appliedPromo.label}</p>
+                  <p className="saas-promo-applied">✓ {appliedPromo.label}</p>
                 )}
               </div>
             )}
