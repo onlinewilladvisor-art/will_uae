@@ -77,7 +77,12 @@ export async function createNomodCheckoutSession(
 
   const baseUrl = getAppBaseUrl(params.appBaseUrl);
   const amountStr = params.amountAed.toFixed(2);
-  const nameParts = (params.fullName || "Client").trim().split(/\s+/);
+  // Nomod rejects numbers/special characters in customer.first_name / last_name
+  const sanitizedName = (params.fullName || "Client")
+    .replace(/[^A-Za-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const nameParts = (sanitizedName || "Client").split(" ");
   const firstName = nameParts[0] || "Client";
   const lastName = nameParts.slice(1).join(" ") || "Applicant";
 
