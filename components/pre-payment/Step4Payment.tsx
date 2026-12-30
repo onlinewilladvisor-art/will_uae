@@ -416,7 +416,7 @@ export function Step4Payment({
           {error && (
             <div className="saas-error" role="status">
               <strong>Payment wasn’t completed.</strong>
-              <span>Your answers are saved. You can try again below.</span>
+              <span>{error}</span>
             </div>
           )}
           {/* Promo Code */}

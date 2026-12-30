@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, getCurrentSession, setSessionCookie } from "@/lib/auth-otp";
-import { createNomodCheckoutSession } from "@/lib/nomod";
+import { createNomodCheckoutSession, NomodValidationError } from "@/lib/nomod";
 import {
   resolveCoupon,
   checkCouponRateLimit,
@@ -398,6 +398,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[Initial Checkout Error]:", error);
+    if (error instanceof NomodValidationError) {
+      return NextResponse.json(
+        { success: false, error: error.message },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Failed to process checkout. Please try again." },
       { status: 500 }

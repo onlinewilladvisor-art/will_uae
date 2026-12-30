@@ -64,6 +64,14 @@ export interface NomodCheckoutSessionResult {
   raw: any;
 }
 
+export class NomodValidationError extends Error {
+  statusCode = 400;
+  constructor(message: string) {
+    super(message);
+    this.name = "NomodValidationError";
+  }
+}
+
 /**
  * Create a live Nomod Hosted Checkout session via POST /v1/checkout
  */
@@ -77,12 +85,7 @@ export async function createNomodCheckoutSession(
 
   const baseUrl = getAppBaseUrl(params.appBaseUrl);
   const amountStr = params.amountAed.toFixed(2);
-  // Nomod rejects numbers/special characters in customer.first_name / last_name
-  const sanitizedName = (params.fullName || "Client")
-    .replace(/[^A-Za-z\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const nameParts = (sanitizedName || "Client").split(" ");
+  const nameParts = (params.fullName || "Client").trim().split(/\s+/);
   const firstName = nameParts[0] || "Client";
   const lastName = nameParts.slice(1).join(" ") || "Applicant";
 
@@ -134,14 +137,15 @@ export async function createNomodCheckoutSession(
   }
 
   if (!res.ok) {
-    const rawErr = json?.message || json?.error || json?.errors?.[0]?.message;
-    const errMsg =
-      typeof rawErr === "string"
-        ? rawErr
-        : rawErr
-          ? JSON.stringify(rawErr)
-          : `HTTP ${res.status}`;
+    const rawMsg =
+      (typeof json?.error?.message === "string" && json.error.message) ||
+      (typeof json?.message === "string" && json.message) ||
+      (typeof json?.errors?.[0]?.message === "string" && json.errors[0].message);
+    const errMsg = rawMsg || (json?.error ? JSON.stringify(json.error) : `HTTP ${res.status}`);
     console.error("[Nomod Checkout API Error]", res.status, text);
+    if (res.status >= 400 && res.status < 500) {
+      throw new NomodValidationError(errMsg);
+    }
     throw new Error(`Nomod Checkout API error (${res.status}): ${errMsg}`);
   }
 
